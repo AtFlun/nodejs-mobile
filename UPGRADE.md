@@ -17,10 +17,10 @@
 │       ├── cpu-features.c             # 源文件:复制到 nodejs-mobile/deps/zlib/
 │       └── cpu-features.h             # 源文件:复制到 nodejs-mobile/deps/zlib/
 ├── node-v18/                          # 旧版本源码(保留备用,无需修改)
-├── node-v22.23.2.tar.gz               # 官方源码包
-├── node-v22.23.2-headers.tar.gz       # 官方头文件包(打包 libnode.zip 用)
-├── node-v22.23.2/                     # 官方源码解压目录
-├── node-v22.23.2-headers/             # 官方头文件解压目录
+├── node-v26.14.0.tar.gz               # 官方源码包
+├── node-v26.14.0-headers.tar.gz       # 官方头文件包(打包 libnode.zip 用)
+├── node-v26.14.0/                     # 官方源码解压目录
+├── node-v26.14.0-headers/             # 官方头文件解压目录
 │   └── include/node/                  # 完整的 Node.js 头文件(v22 ABI,直接打包进 libnode.zip)
 ├── libnode-tmp/                       # 中间暂存目录(各架构 .so,切换架构时不丢失)
 │   ├── arm64-v8a/libnode.so
@@ -126,38 +126,33 @@ wget https://dl.google.com/android/repository/android-ndk-r27-linux.zip
 unzip android-ndk-r27-linux.zip
 ```
 
-### 2.6 下载官方 v22.23.2 头文件包(打包 libnode.zip 用)
+### 2.6 下载官方 v26.14.0 头文件包(打包 libnode.zip 用)
 
 ```bash
 cd /mnt/d/nodejs-mobile-build
-wget https://nodejs.org/download/release/v22.23.2/node-v22.23.2-headers.tar.gz
-tar -xzf node-v22.23.2-headers.tar.gz
-mv node-v22.23.2 node-v22.23.2-headers
-ls -d node-v22.23.2-headers && ls node-v22.23.2-headers/include/node/ | head -5
+wget https://nodejs.org/download/release/v26.14.0/node-v26.14.0-headers.tar.gz
+tar -xzf node-v26.14.0-headers.tar.gz
+mv node-v26.14.0 node-v26.14.0-headers
+ls -d node-v26.14.0-headers && ls node-v26.14.0-headers/include/node/ | head -5
 ```
 
-> **注意**:官方源码包和头文件包解压后**目录名相同**(均为 `node-v22.23.2/`);必须先解压并重命名头文件包,或解压后立即 `mv`,
+> **注意**:官方源码包和头文件包解压后**目录名相同**(均为 `node-v26.14.0/`);必须先解压并重命名头文件包,或解压后立即 `mv`,
   否则与源码目录冲突;
 
 ---
 
-## 三、编译 v18.20.4(基线验证,可选)
+## 三、当前基线版本
 
-```bash
-cd /mnt/d/nodejs-mobile-build/nodejs-mobile
-./android-configure /mnt/d/nodejs-mobile-build/android-ndk-r27 30 arm64
-make -j2
-```
-
-成功后 `out/Release/libnode.so` 存在,且 `strings out/Release/libnode.so | grep "v18.20.4"` 显示版本;
+当前基线为 v26.14.0;下次升级从该版本出发;历史补丁的精确改动见
+`git diff main..v26.14.0-migration`,根因与判定见第四章 4.20 与第十章;
 
 ---
 
-## 四、升级步骤(以 v22.23.2 为例)
+## 四、升级步骤(以 v26.14.0 为例)
 
 > **逻辑链提醒**:本章所有修改均在**编译 `libnode.so` 之前完成**;
 > **结构说明**:4.1–4.3、4.14–4.18 为通用骨架(换版本只改路径与版本号);
-> 4.4–4.13 为 v22 专属补丁;升级其它大版本时以第十章的流程与检查清单为准;
+> 4.4–4.13 为当前版本专属补丁;升级其它大版本时以第十章的流程与检查清单为准;
 
 ### 4.0 版本升级判定索引
 
@@ -174,20 +169,20 @@ make -j2
 - **4.12 V8 源文件**:搜 `RegisterDefaultTrapHandler` 调用点;v24 必须完整执行,host 工具不受 4.8 的 `defines` 影响,见 4.19;
 - **4.13 CJS loader**:搜 `Module._load` 是否仍在;`rn-bridge` 专项检查见 10.4;
 
-### 4.1 下载并解压 v22.23.2 源码
+### 4.1 下载并解压 v26.14.0 源码
 ```bash
 cd /mnt/d/nodejs-mobile-build
-wget https://nodejs.org/dist/v22.23.2/node-v22.23.2.tar.gz
-tar -xzf node-v22.23.2.tar.gz
+wget https://nodejs.org/dist/v26.14.0/node-v26.14.0.tar.gz
+tar -xzf node-v26.14.0.tar.gz
 ```
 
-> 若已在 2.6 节解压过头文件包并重命名为 `node-v22.23.2-headers/`,此处 `node-v22.23.2/` 是干净的源码目录;
-  若解压顺序颠倒(先源码后头文件),先确认 `node-v22.23.2/` 里有 `node.gyp`、`deps/`、`lib/`,否则重新下载源码;
+> 若已在 2.6 节解压过头文件包并重命名为 `node-v26.14.0-headers/`,此处 `node-v26.14.0/` 是干净的源码目录;
+  若解压顺序颠倒(先源码后头文件),先确认 `node-v26.14.0/` 里有 `node.gyp`、`deps/`、`lib/`,否则重新下载源码;
 
 ### 4.2 重命名旧项目并创建新目录
 ```bash
 mv nodejs-mobile nodejs-mobile-v22
-mv node-v22.23.2 nodejs-mobile
+mv node-v26.14.0 nodejs-mobile
 cd nodejs-mobile
 ```
 
@@ -199,20 +194,90 @@ cp -r ../nodejs-mobile-v22/android-patches .
 cp -r ../nodejs-mobile-v22/doc_mobile .
 ```
 
-> **4.4–4.13 为版本专属补丁**:依赖具体文件与行号,仅适用于 v22.23.2;
-> 升级到其它大版本时,按 10.4 的检查清单逐项重新定位,不要照搬;
+#### 4.3.1 升级时必须保留的文件清单(本次 v26 出错的根源)
 
-### 4.4 修改 `android-configure` 支持 Python 3.14
+v26 官方源码包由 `make dist` 生成,**不包含**仓库管理文件与 `.git`;直接 `mv node-v26.14.0 nodejs-mobile`
+会丢掉下面三类内容,一旦删除临时目录即永久丢失;
+
+**第一类:nodejs-mobile 特有的构建文件(4 项)**
+
+- `android-configure`
+- `android_configure.py`
+- `android-patches/`
+- `doc_mobile/`
+
+**第二类:仓库管理文件(22 项,以 `git -C nodejs-mobile ls-tree -r --name-only HEAD` 为准)**
+
+- 根目录点文件:`.clang-format`、`.cpplint`、`.editorconfig`、`.eslintignore`、`.eslintrc.js`、
+  `.gitattributes`、`.gitignore`、`.gitpod.yml`、`.mailmap`、`.nycrc`、`.yamllint.yaml`
+- `.devcontainer/base/devcontainer.json`
+- `.github/` 下 10 项:`CODEOWNERS`、`FUNDING.yml`、`ISSUE_TEMPLATE.md`、`ISSUE_TEMPLATE/1-bug-report.yml`、
+  `ISSUE_TEMPLATE/2-feature-request.yml`、`ISSUE_TEMPLATE/3-api-ref-docs-problem.yml`、
+  `ISSUE_TEMPLATE/4-report-a-flaky-test.yml`、`PULL_REQUEST_TEMPLATE.md`、`dependabot.yml`、
+  `workflows/build-mobile.yml`
+- `.git/` 整个目录
+
+**第三类:本地开发文件(数量随实际,至少含)**
+
+- 根目录 `.md`:如 `UPGRADE.md`、`README.md`、`CHANGELOG.md`
+- 根目录脚本:如 `normalize-headers.ps1`、`gitee-release.ps1`、`release.bat`、`vcbuild.bat`
+- 任何自己新增的脚本与配置
+
+**提取(升级前,复制到临时目录,不直接覆盖新源码)**
+
 ```bash
-sed -i 's/acceptable_pythons = ((3, 11),/acceptable_pythons = ((3, 14), (3, 11),/' android-configure
+cd /mnt/d/nodejs-mobile-build
+rm -rf _keep && mkdir -p _keep
+# 第一类
+cp -a nodejs-mobile/android-configure nodejs-mobile/android_configure.py \
+      nodejs-mobile/android-patches nodejs-mobile/doc_mobile _keep/
+# 第二类:按 git 清单逐个复制;通配符匹配不到点开头的文件
+cp -a nodejs-mobile/.git _keep/.git
+git -C nodejs-mobile ls-tree -r --name-only HEAD \
+  | grep -E '^(\.[^/]+|\.github/)' \
+  | grep -v '^\.git/' \
+  | while read -r f; do mkdir -p "_keep/$(dirname "$f")"; cp -a "nodejs-mobile/$f" "_keep/$f"; done
+# 第三类
+cp -a nodejs-mobile/*.md nodejs-mobile/*.ps1 nodejs-mobile/*.bat nodejs-mobile/*.sh _keep/ 2>/dev/null || true
 ```
 
-### 4.5 修改 `android_configure.py` 添加 `android_ndk_path`
+**恢复(解压新源码并 `mv` 为 `nodejs-mobile` 之后)**
+
 ```bash
-P='/GYP_DEFINES += " ANDROID_NDK_SYSROOT=" + toolchain_path + "\/sysroot"/a\'
-T='    GYP_DEFINES += " android_ndk_path=" + android_ndk_path'
-sed -i "$P$T" android_configure.py
+cd /mnt/d/nodejs-mobile-build
+cp -a _keep/. nodejs-mobile/
 ```
+
+**校验(任一缺失即视为失败,不得进入编译)**
+
+```bash
+cd /mnt/d/nodejs-mobile-build/nodejs-mobile
+test -f .gitignore && test -f .gitattributes && test -d .git && test -d .github \
+  && test -f android-configure && test -f android_configure.py \
+  && test -f UPGRADE.md && echo "保留项完整" || echo "保留项缺失"
+git status --porcelain | grep -E "^ D \.(git|editor|eslint|github|clang|cpplint|mailmap|nycrc|yamllint)" || true
+```
+
+**清理时机**:合并完成且 `git status` 无 `D .xxx` 之后,才可删 `_keep/`;
+本次 v26 升级因提前删除 `_keep/` 与旧工作目录,`.git` 与 22 个仓库管理文件一度丢失,
+从 `nodejs-mobile-v24/` 恢复;不要把清理放在校验之前;
+
+> **4.4–4.13 为补丁判定与操作**:已内置或已不需要的标为判定,v26 仍需照做的保留完整步骤;
+> 升级到其它大版本时,按 10.4 的检查清单逐项重新定位;
+
+### 4.4 Python 版本检查
+
+`android-configure` 的 `acceptable_pythons` 需包含当前 Python 版本;
+
+- v26.14.0:已内置 `(3, 14)`,无需改;
+- 判定:`grep -n 'acceptable_pythons' android-configure`;缺当前版本时才补一行;
+
+### 4.5 `android_ndk_path` 检查
+
+`android_configure.py` 需向 `GYP_DEFINES` 传 `android_ndk_path`;
+
+- v26.14.0:已内置(第 33、73 行),无需改;
+- 判定:`grep -n 'android_ndk_path' android_configure.py`;为空时才补;
 
 ### 4.6 修改 `android_configure.py` 启用 full-icu(Unicode 全字符支持)
 
@@ -326,35 +391,25 @@ patch -p1 < android-patches/trap-handler.h.patch
 #define V8_TRAP_HANDLER_SUPPORTED false
 ```
 
-### 4.10 注释 `handles.h` 静态断言
-```bash
-sed -i '/^#if defined(__clang__) && __clang_major__ >= 17$/,/^#endif$/c\/* block commented out for Android build *\/' \
-  deps/v8/src/handles/handles.h
-```
+### 4.10 `handles.h` 静态断言检查
+
+v22/v24 需注释 `__clang_major__ >= 17` 的静态断言块;
+
+- v26.14.0:上游已移除该块,无需处理;
+- 判定:`grep -n '__clang_major__ >= 17' deps/v8/src/handles/handles.h`;有命中才需处理;
 
 ### 4.11 确认 `common.gypi` 不含 `ANDROID_CPU_FEATURES`
 确保 `common.gypi` 的 `OS=="android"` 块中 `defines` 不包含 `ANDROID_CPU_FEATURES`;
 (v20 曾需要此宏,v22 中已弃用,添加会导致 V8 编译冲突;)
 
-### 4.12 直接修改 V8 源文件禁用 trap handler 和模拟器
-由于 v22 的 V8 构建已迁移到 GN,通过 GYP 变量设置无效,必须直接修改源文件;
+### 4.12 V8 trap handler 源文件检查
 
-**4.12.1 修改 `deps/v8/src/trap-handler/handler-outside.cc`**
-```bash
-cp deps/v8/src/trap-handler/handler-outside.cc deps/v8/src/trap-handler/handler-outside.cc.bak
-sed -i '1i #include <signal.h>' deps/v8/src/trap-handler/handler-outside.cc
-sed -i 's/g_is_trap_handler_enabled = RegisterDefaultTrapHandler();/g_is_trap_handler_enabled = false;/' \
-  deps/v8/src/trap-handler/handler-outside.cc
-sed -i '/^}  \/\/ namespace trap_handler/i bool TryHandleSignal(int, siginfo_t*, void*) { return false; }' \
-  deps/v8/src/trap-handler/handler-outside.cc
-```
+v22/v24 需直接改 `handler-outside.cc` 与 `simulator-arm64.cc` 提供桩函数;
 
-**4.12.2 修改 `deps/v8/src/execution/arm64/simulator-arm64.cc`**
-```bash
-cp deps/v8/src/execution/arm64/simulator-arm64.cc deps/v8/src/execution/arm64/simulator-arm64.cc.bak
-echo -e '\nextern "C" bool v8_internal_simulator_ProbeMemory(uintptr_t, uintptr_t) { return false; }' \
-  >> deps/v8/src/execution/arm64/simulator-arm64.cc
-```
+- v26.14.0:两处均不需要;`!V8_TRAP_HANDLER_SUPPORTED` 分支已 `return false`,
+  `simulator-arm64.cc` 的 `ProbeMemory` 调用被 `V8_TRAP_HANDLER_SUPPORTED` 条件包裹;
+- 判定:仅当 host 工具链接报 `TryHandleSignal` / `RegisterDefaultTrapHandler` /
+  `v8_internal_simulator_ProbeMemory` 未定义时,按 4.19 三步排查;
 
 ### 4.13 修改 Node.js CJS loader 使 `require('rn-bridge')` 可用(编译前必须完成)
 
@@ -445,12 +500,12 @@ make -j4
 ### 4.15 验证 arm64-v8a 产物
 ```bash
 ls -lh out/Release/libnode.so
-strings out/Release/libnode.so | grep "v22.23.2"
+strings out/Release/libnode.so | grep "v26.14.0"
 strings out/Release/libnode.so | grep NODE_MODULE_VERSION | head -1
 strings out/Release/libnode.so | grep -c "icudt"    # 数值随 ICU 版本变化,非 0 即可
 ```
 
-预期应显示 `v22.23.2`、`NODE_MODULE_VERSION 127`,ICU 符号数约 4318;
+预期应显示 `v26.14.0`、`NODE_MODULE_VERSION 147`,ICU 符号数约 4321;
 
 ### 4.16 剥离调试符号并暂存到中间目录
 ```bash
@@ -560,68 +615,22 @@ unzip -l libnode.zip | grep -c "\\.bak$"          # 应为 0
 unzip -p libnode.zip libnode/bin/arm64-v8a/libnode.so | strings | grep -c "icudt"
 ```
 
-### 4.19 v24 的 host 工具链接约束(实测)
+### 4.19 host 工具链接约束(仅当复发时处理)
 
-**4.19.1 现象**
+**现象**:host `mksnapshot` 链接报 `TryHandleSignal` / `RegisterDefaultTrapHandler` 未定义;
 
-```
-LINK(host) out/Release/mksnapshot
-undefined reference to `v8::internal::trap_handler::TryHandleSignal(int, siginfo_t*, void*)'
-undefined reference to `v8::internal::trap_handler::RegisterDefaultTrapHandler()'
-```
+**根因**:host 按 x64 Linux 编译,`trap-handler.h` 第一分支把 `V8_TRAP_HANDLER_SUPPORTED`
+设为 true,而 `node.gyp` 的 `V8_TRAP_HANDLER_SUPPORTED=0` 只作用于 Android target;
 
-**4.19.2 根因**
+**v26 状态**:`handler-outside.cc` 的 `!V8_TRAP_HANDLER_SUPPORTED` 分支已提供实现,
+`EnableTrapHandler` 提前返回,不再复发;
 
-- host 工具 `mksnapshot` 按 x64 Linux 编译;`trap-handler.h` 第一分支
-  (`V8_HOST_ARCH_X64 && V8_TARGET_ARCH_X64 && V8_OS_LINUX`)把 `V8_TRAP_HANDLER_SUPPORTED` 设为 `true`;
-- `handler-outside.cc` 的 `RegisterDefaultTrapHandler()` 定义在 `#if !V8_TRAP_HANDLER_SUPPORTED` 内,
-  因此被条件编译排除,而 `EnableTrapHandler` 仍调用它;
-- `node.gyp` 中 `V8_TRAP_HANDLER_SUPPORTED=0` 只作用于 Android target,**不作用于 host 工具**,挡不住本问题;
+**复发时判定**:
 
-**4.19.3 必须完成的修改**
-
-v24 文件末尾是 `}  // namespace v8::internal::trap_handler`,4.12.1 第三条 `sed` 锚定短名
-`namespace trap_handler`,在 v24 不匹配;按以下命令执行(已实测通过):
-
-```bash
-cd /mnt/d/nodejs-mobile-build/nodejs-mobile
-T='bool TryHandleSignal(int, siginfo_t*, void*) { return false; }'
-sed -i '1i #include <signal.h>' deps/v8/src/trap-handler/handler-outside.cc
-sed -i 's/g_is_trap_handler_enabled = RegisterDefaultTrapHandler();/g_is_trap_handler_enabled = false;/' \
-  deps/v8/src/trap-handler/handler-outside.cc
-sed -i "/^}  \/\/ namespace v8::internal::trap_handler\$/i $T" \
-  deps/v8/src/trap-handler/handler-outside.cc
-grep -n 'TryHandleSignal\|g_is_trap_handler_enabled = \|#include <signal.h>' \
-  deps/v8/src/trap-handler/handler-outside.cc
-```
-
-预期输出:
-
-```
-1:#include <signal.h>
-312:    g_is_trap_handler_enabled = false;
-315:  g_is_trap_handler_enabled = true;
-327:bool TryHandleSignal(int, siginfo_t*, void*) { return false; }
-```
-
-三处缺一不可:缺 `= false` 则 `RegisterDefaultTrapHandler` 未定义;缺桩则 `TryHandleSignal` 未定义;
-缺头文件则 `siginfo_t` 未声明;
-
-**4.19.4 v24 相对 v22 的其它实测差异**
-
-| 项目                            | v22             | v24                                            |
-| ------------------------------- | --------------- | ---------------------------------------------- |
-| `trap-handler.h` Android 关闭段 | 需手动替换(4.9) | 源码已内置 `#if V8_OS_ANDROID` 段,4.9 只需核对 |
-| `NODE_MODULE_VERSION`           | 127             | 137,原生模块必须重编                           |
-| 原生模块编译标准                | C++17           | 需 C++20,`binding.gyp` 加 `-std=c++20`         |
-
-**4.19.5 判定**
-
-若执行后 host `mksnapshot` 仍报上述两个 undefined symbol,按以下顺序只读排查:
-
-1. `grep -n 'V8_TRAP_HANDLER_SUPPORTED' deps/v8/src/trap-handler/trap-handler.h`;确认 x64 Linux 分支是否为 false;
+1. `grep -n 'V8_TRAP_HANDLER_SUPPORTED' deps/v8/src/trap-handler/trap-handler.h`;确认 x64 Linux 分支为 false;
 2. `grep -n 'RegisterDefaultTrapHandler' deps/v8/src/trap-handler/handler-outside.cc`;确认调用行已替换;
 3. `grep -n 'TryHandleSignal' deps/v8/src/trap-handler/handler-outside.cc`;确认桩在 namespace 内、未被 `#if` 包裹;
+
 ---
 
 ### 4.20 v26 专属补丁(实测)
@@ -631,17 +640,21 @@ v26 相对 v24 新增的源码修改;v24 已有的 4.4–4.19 在 v26 中仍需�
 #### 4.20.1 NDK r27 libc++ 缺 std::atomic_ref
 
 **现象**:V8 14.x 多处使用 `std::atomic_ref<T>`,NDK r27 的 libc++ 未实现该符号,报
-`no member named 'atomic_ref' in namespace 'std'`;
+`no member named atomic_ref in namespace std`;
 
 **根因**:NDK r27/r28 的 libc++ 未实现 C++20 的 `std::atomic_ref`,`__cpp_lib_atomic_ref` 未定义;
 
-**修复**:
+**判定**:`grep -rn std::atomic_ref deps/v8/include deps/v8/src/base`;有命中且无
+`deps/v8/include/cppgc/atomic-ref-android.h` 时需补;
 
-1. 新增 `deps/v8/include/cppgc/atomic-ref-android.h`,用 clang `__atomic_*` 内置函数实现 polyfill;
-   须含 `required_alignment`(`static constexpr size_t required_alignment = alignof(T);`)与单
-   `memory_order` 重载(`compare_exchange_weak/strong(expected, desired, order)`),缺一即编译失败;
+**修复要点**(细节见 git diff):
+
+1. 新增 `deps/v8/include/cppgc/atomic-ref-android.h`,用 clang `__atomic_*` 内置函数实现;
+   须含 `required_alignment` 与单 `memory_order` 重载,缺一即编译失败;
 2. `deps/v8/src/base/atomicops.h` 与 `deps/v8/include/cppgc/allocation.h` 均 include 该头文件;
-3. `deps/v8/src/base/memcopy.h` 等 6 个文件补 `#include "src/base/atomicops.h"`;
+3. 其它使用 `std::atomic_ref` 的文件补 `#include "src/base/atomicops.h"`;
+
+改动见 `git diff main..v26.14.0-migration -- deps/v8/include/cppgc deps/v8/src/base`。
 
 #### 4.20.2 simdutf 原子 Base64 API
 
@@ -652,16 +665,15 @@ v26 相对 v24 新增的源码修改;v24 已有的 4.4–4.19 在 v26 中仍需�
 调用方 `v8_base_without_compiler` 看不到声明;
 
 **修复**:`tools/v8_gypfiles/simdutf.gyp` 与 `tools/v8_gypfiles/v8.gyp` 的
-`v8_base_without_compiler` 两处均加:
-
-```
-'defines': ['SIMDUTF_ATOMIC_REF=1'],
-'cflags': ['-include', 'cppgc/atomic-ref-android.h'],
-'cflags_cc': ['-std=gnu++20'],
-'include_dirs': ['../../deps/v8/include'],
-```
+`v8_base_without_compiler` 两处均需加 `defines: [SIMDUTF_ATOMIC_REF=1]`、
+`cflags: [-include cppgc/atomic-ref-android.h]`、`cflags_cc: [-std=gnu++20]`、
+`include_dirs: [../../deps/v8/include]`;
 
 `-std=gnu++20` 不能用 `-std=c++20`:后者禁用 `##__VA_ARGS__` 扩展,`interface-descriptors.h` 会报错;
+
+判定:`grep -n SIMDUTF_ATOMIC_REF tools/v8_gypfiles/*.gyp`;两文件均应有命中;
+
+改动见 `git diff main..v26.14.0-migration -- tools/v8_gypfiles/simdutf.gyp tools/v8_gypfiles/v8.gyp`。
 
 #### 4.20.3 Clang 18 对 consteval 的缺陷
 
@@ -670,8 +682,10 @@ v26 相对 v24 新增的源码修改;v24 已有的 4.4–4.19 在 v26 中仍需�
 
 **根因**:Clang 18 对 lambda 内 `consteval` 的处理有缺陷,Clang 19 已修复;
 
-**修复**:该文件第 177、178、181、184、193 行的 `static consteval` 改为 `static constexpr`;
-保留第 77、106 行的两个顶层 `consteval` 不动;
+**判定**:`grep -n 'static consteval' deps/v8/src/regexp/regexp-bytecodes-inl.h`;
+有命中即改为 `static constexpr`;两个顶层 `consteval`(`SplitNames`、`CalculateAlignedOffsets`)不动;
+
+改动见 `git diff main..v26.14.0-migration -- deps/v8/src/regexp/regexp-bytecodes-inl.h`。
 
 #### 4.20.4 wasm-shuffle-reducer 的 CTAD
 
@@ -681,19 +695,25 @@ v26 相对 v24 新增的源码修改;v24 已有的 4.4–4.19 在 v26 中仍需�
 **根因**:`ShuffleArray` 是别名模板(`using ShuffleArray = std::array<uint8_t, N>;`),
 Clang 18 不允许对别名模板做推导;
 
-**修复**:`deps/v8/src/compiler/turboshaft/wasm-shuffle-reducer.cc` 第 464 行改为
-`wasm::SimdShuffle::ShuffleArray<kSimd128Size> shuffle_bytes;`;
-`kSimd128Size` 在 `v8::internal` 命名空间,**不能加 `wasm::` 前缀**;
+**判定**:`grep -n "ShuffleArray shuffle_bytes" deps/v8/src/compiler/turboshaft/wasm-shuffle-reducer.cc`;
+有命中即需改为 `ShuffleArray<kSimd128Size>`;`kSimd128Size` 在 `v8::internal` 命名空间,
+**不能加 `wasm::` 前缀**;
+
+改动见 `git diff main..v26.14.0-migration -- deps/v8/src/compiler/turboshaft/wasm-shuffle-reducer.cc`。
 
 #### 4.20.5 zlib 的 neon 头路径与 cpu-features.c
 
 **现象 1**:`deps/zlib/slide_hash_simd.h` 报 `arm_neon.h: No such file or directory`;
-**修复 1**:`deps/zlib/zlib.gyp` 的 `zlib` target 的 `include_dirs` 加 NDK Clang 的 include 目录
-(实测为 `toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/include`);
+**根因 1**:`arm_neon.h` 在 NDK Clang 的 `lib/clang/<版本>/include` 下,不在 sysroot;
+**修复 1**:`deps/zlib/zlib.gyp` 的 `zlib` target 的 `include_dirs` 加该目录
+(实测 r27 为 `lib/clang/18/include`,无 `64`、无小版本子目录);
 
 **现象 2**:`android_getCpuFeatures` 未定义,链接 `openssl-cli` 时失败;
+**根因 2**:`cpu-features.c` 属于 zlib 静态库,不能放在 libnode target;
 **修复 2**:`deps/zlib/zlib.gyp` 的 `zlib` target 的 `sources` 加 `'cpu-features.c'`;
 `node.gyp` 的 libnode target **不**加 `deps/zlib/cpu-features.c`(否则与 zlib 静态库重复定义);
+
+改动见 `git diff main..v26.14.0-migration -- deps/zlib/zlib.gyp`。
 
 #### 4.20.6 v26 相对 v24 的其它实测差异
 
@@ -929,7 +949,7 @@ Start-Sleep -Seconds 5
 & $adb logcat -d | Select-String -Pattern "FATAL|AndroidRuntime|nodejs|NODEJS-MOBILE"
 ```
 
-预期应看到 `Node.js v22.23.2` 启动成功,无以下错误:
+预期应看到 `Node.js v26.14.0` 启动成功,无以下错误:
 
 - `Cannot find module 'rn-bridge'`
 - `TypeError: Cannot read properties of undefined (reading 'send')`
@@ -1056,16 +1076,16 @@ I NODEJS-MOBILE: === ICU check: \p{ID_Start} OK
 ### 9.17 Windows 下 `'adb' is not recognized`
 环境变量 PATH 未包含 platform-tools(见 8.4);不影响应用安装,仅 `run-android` 最后自动启动失败;
 
-### 9.18 `node-v22.23.2/` 目录名冲突(源码包与 headers 包同名)
-**现象**:解压 `node-v22.23.2.tar.gz` 后再解压 `node-v22.23.2-headers.tar.gz`,两者都解压到 `node-v22.23.2/`,
+### 9.18 `node-v26.14.0/` 目录名冲突(源码包与 headers 包同名)
+**现象**:解压 `node-v26.14.0.tar.gz` 后再解压 `node-v26.14.0-headers.tar.gz`,两者都解压到 `node-v26.14.0/`,
 后者会覆盖或污染前者;
 
 **解决**:解压头文件包后立即改名:
 ```bash
-tar -xzf node-v22.23.2-headers.tar.gz
-mv node-v22.23.2 node-v22.23.2-headers
+tar -xzf node-v26.14.0-headers.tar.gz
+mv node-v26.14.0 node-v26.14.0-headers
 ```
-或先解压源码包并 `mv node-v22.23.2 nodejs-mobile`,再解压头文件包;
+或先解压源码包并 `mv node-v26.14.0 nodejs-mobile`,再解压头文件包;
 
 ---
 
@@ -1252,7 +1272,7 @@ git apply patches/nodejs-mobile-v22-rn-bridge.patch
 
 ## 十一、总结
 
-本指南基于实际成功升级过程编写,涵盖 v18→v22→v24→v26 的完整路径;关键点:
+本指南基于实际升级过程编写,当前基线 v26.14.0;下次升级从该版本出发;关键点:
 
 1. 保留 nodejs-mobile 特有文件;
 2. 修改构建配置以支持 Python 3.14;
@@ -1268,7 +1288,7 @@ git apply patches/nodejs-mobile-v22-rn-bridge.patch
 12. 多架构支持:arm64-v8a + x86_64;armeabi-v7a 放弃;
 13. **唯一发布物**:`out_android/libnode.zip`,含 `bin/<arch>/libnode.so` + `include/node/`(官方 v22 headers);
 14. 用户下载后直接替换插件 `android/libnode/` 整个目录,无需再手动改头文件;
-15. **官方源码包与 headers 包解压后目录同名**,必须先解压 headers 并改名(`node-v22.23.2-headers/`),避免与源码目录冲突;
+15. **官方源码包与 headers 包解压后目录同名**,必须先解压 headers 并改名(`node-v26.14.0-headers/`),避免与源码目录冲突;
 16. 将补丁固化,每次升级重新应用,并按 10.4 节清单逐项检查;
 17. v24 的 host 工具链接约束(4.19)是相对 v22 唯一新增的源码修改;其余补丁相同;
 18. v26 新增:NDK r27 libc++ 缺 `std::atomic_ref`(4.20.1)、simdutf 原子 Base64 API(4.20.2)、
@@ -1276,7 +1296,7 @@ git apply patches/nodejs-mobile-v22-rn-bridge.patch
 
 ---
 
-**文档版本**:18.0(新增 4.20 v26 专属补丁;10.2 补 v26 条目;10.4 补第 11–16 条;总结补 v26 条目)
+**文档版本**:18.2(压缩 4.4/4.5/4.10/4.12/4.19 为判定式;4.20.1–4.20.5 删代码块改为指向 git diff)
 v24 增补:4.19、10.2/10.4/11 章对应条目;备份目录改为 `nodejs-mobile-v22/`;
-**最后更新**:2026-12-05
+**最后更新**:2026-12-14
 **作者**:根据实际升级过程整理
