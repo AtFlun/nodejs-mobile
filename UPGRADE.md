@@ -184,7 +184,8 @@ tar -xzf node-v$VER.tar.gz
 ### 4.2 重命名旧项目并复制出工作目录
 ```bash
 VER=26.14.0   # 改成目标版本
-mv nodejs-mobile nodejs-mobile-v24-work
+OLD=nodejs-mobile-v26-work   # 旧目录新名字,版本改这里
+mv nodejs-mobile $OLD
 cp -a node-v$VER nodejs-mobile
 cd nodejs-mobile
 ```
@@ -194,7 +195,6 @@ cd nodejs-mobile
 
 ### 4.3 复制 nodejs-mobile 特有文件
 ```bash
-OLD=nodejs-mobile-v24-work   # 4.2 中旧目录的新名字
 cp -r ../$OLD/android-configure .
 cp -r ../$OLD/android_configure.py .
 cp -r ../$OLD/android-patches .
@@ -1124,14 +1124,16 @@ mv node-v26.14.0 node-v26.14.0-headers
 将对 Node.js 源码的所有修改固化为补丁文件,纳入版本控制:
 
 ```bash
+VER=26.14.0   # 改成当前版本
 cd /mnt/d/nodejs-mobile-build/nodejs-mobile
-git diff > patches/nodejs-mobile-v24-rn-bridge.patch
+git diff > patches/nodejs-mobile-$VER-rn-bridge.patch
 ```
 
 每次升级 Node.js 大版本时:
 
 ```bash
-git apply patches/nodejs-mobile-v24-rn-bridge.patch
+VER=26.14.0   # 改成目标版本
+git apply patches/nodejs-mobile-$VER-rn-bridge.patch
 ```
 
 若补丁失败,手动解决冲突后重新生成补丁;
