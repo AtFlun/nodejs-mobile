@@ -33,7 +33,7 @@
 
 #include <cstdlib>  // free()
 #include <cstring>  // strdup(), strchr()
-
+#include <vector>
 
 // This is a binding to llhttp (https://github.com/nodejs/llhttp)
 // The goal is to decouple sockets from parsing for more javascript-level
@@ -84,6 +84,7 @@ const uint32_t kOnTimeout = 6;
 const size_t kMaxHeaderFieldsCount = 32;
 // Maximum size of chunk extensions
 const size_t kMaxChunkExtensionsSize = 16384;
+const size_t kMaxBufferedBodySize = 64 * 1024;
 
 const uint32_t kLenientNone = 0;
 const uint32_t kLenientHeaders = 1 << 0;
@@ -246,55 +247,63 @@ struct StringPtr {
   size_t size_ = 0;
 };
 
-struct ParserComparator {
-  bool operator()(const Parser* lhs, const Parser* rhs) const;
+// Intrusive doubly-linked list node, linked to itself when not in a list.
+struct ParserListNode {
+  ParserListNode* prev = this;
+  ParserListNode* next = this;
+
+  ParserListNode() = default;
+  ~ParserListNode() { Remove(); }
+
+  ParserListNode(const ParserListNode&) = delete;
+  ParserListNode& operator=(const ParserListNode&) = delete;
+
+  void Remove() {
+    prev->next = next;
+    next->prev = prev;
+    prev = this;
+    next = this;
+  }
 };
 
 class ConnectionsList : public BaseObject {
  public:
-    static void New(const FunctionCallbackInfo<Value>& args);
+  static void New(const FunctionCallbackInfo<Value>& args);
 
-    static void All(const FunctionCallbackInfo<Value>& args);
+  static void All(const FunctionCallbackInfo<Value>& args);
 
-    static void Idle(const FunctionCallbackInfo<Value>& args);
+  static void Idle(const FunctionCallbackInfo<Value>& args);
 
-    static void Active(const FunctionCallbackInfo<Value>& args);
+  static void Active(const FunctionCallbackInfo<Value>& args);
 
-    static void Expired(const FunctionCallbackInfo<Value>& args);
+  static void Expired(const FunctionCallbackInfo<Value>& args);
 
-    void Push(Parser* parser) {
-      all_connections_.insert(parser);
-    }
+  inline void Push(Parser* parser);
 
-    void Pop(Parser* parser) {
-      all_connections_.erase(parser);
-    }
+  inline void Pop(Parser* parser);
 
-    void PushActive(Parser* parser) {
-      active_connections_.insert(parser);
-    }
+  inline void PushActive(Parser* parser);
 
-    void PopActive(Parser* parser) {
-      active_connections_.erase(parser);
-    }
+  inline void PopActive(Parser* parser);
 
-    SET_NO_MEMORY_INFO()
-    SET_MEMORY_INFO_NAME(ConnectionsList)
-    SET_SELF_SIZE(ConnectionsList)
+  SET_NO_MEMORY_INFO()
+  SET_MEMORY_INFO_NAME(ConnectionsList)
+  SET_SELF_SIZE(ConnectionsList)
 
  private:
-    ConnectionsList(Environment* env, Local<Object> object)
+  ConnectionsList(Environment* env, Local<Object> object)
       : BaseObject(env, object) {
-        MakeWeak();
-      }
+    MakeWeak();
+  }
 
-    std::set<Parser*, ParserComparator> all_connections_;
-    std::set<Parser*, ParserComparator> active_connections_;
+  // active_connections_ is ordered by last_message_start_, as parsers are
+  // appended right after it is assigned from the monotonic uv_hrtime().
+  ParserListNode all_connections_;
+  ParserListNode active_connections_;
 };
 
 class Parser : public AsyncWrap, public StreamListener {
   friend class ConnectionsList;
-  friend struct ParserComparator;
 
  public:
   Parser(BindingData* binding_data, Local<Object> wrap)
@@ -303,28 +312,29 @@ class Parser : public AsyncWrap, public StreamListener {
         current_buffer_data_(nullptr),
         binding_data_(binding_data) {}
 
+  enum InternalFields {
+    kOnHeadersCompleteCallback = AsyncWrap::kInternalFieldCount,
+    kOnBodyCallback,
+    kOnMessageCompleteCallback,
+    kInternalFieldCount
+  };
+
   SET_NO_MEMORY_INFO()
   SET_MEMORY_INFO_NAME(Parser)
   SET_SELF_SIZE(Parser)
 
   int on_message_begin() {
-    // Important: Pop from the lists BEFORE resetting the last_message_start_
-    // otherwise std::set.erase will fail.
-    if (connectionsList_ != nullptr) {
-      connectionsList_->Pop(this);
-      connectionsList_->PopActive(this);
-    }
-
     num_fields_ = num_values_ = 0;
     headers_completed_ = false;
     chunk_extensions_nread_ = 0;
+    received_data_ = true;
     last_message_start_ = uv_hrtime();
     allocator_.Reset();
     url_.Reset();
     status_message_.Reset();
+    max_header_pairs_ = -1;
 
     if (connectionsList_ != nullptr) {
-      connectionsList_->Push(this);
       connectionsList_->PushActive(this);
     }
 
@@ -342,7 +352,6 @@ class Parser : public AsyncWrap, public StreamListener {
 
     return 0;
   }
-
 
   int on_url(const char* at, size_t length) {
     int rv = TrackHeader(length);
@@ -440,9 +449,8 @@ class Parser : public AsyncWrap, public StreamListener {
     };
 
     Local<Value> argv[A_MAX];
-    Local<Object> obj = object();
-    Local<Value> cb = obj->Get(env()->context(),
-                               kOnHeadersComplete).ToLocalChecked();
+    Local<Value> cb =
+        CachedCallback(kOnHeadersComplete, kOnHeadersCompleteCallback);
 
     if (!cb->IsFunction())
       return 0;
@@ -464,6 +472,7 @@ class Parser : public AsyncWrap, public StreamListener {
     num_fields_ = 0;
     num_values_ = 0;
     header_pairs_ = 0;
+    max_header_pairs_ = -1;
 
     // METHOD
     if (parser_.type == HTTP_REQUEST) {
@@ -511,57 +520,79 @@ class Parser : public AsyncWrap, public StreamListener {
     return static_cast<int>(val);
   }
 
-
   int on_body(const char* at, size_t length) {
     if (length == 0)
       return 0;
 
-    Environment* env = this->env();
-    HandleScope handle_scope(env->isolate());
-
-    Local<Value> cb = object()->Get(env->context(), kOnBody).ToLocalChecked();
-
-    if (!cb->IsFunction())
-      return 0;
-
-    Local<Value> buffer = Buffer::Copy(env, at, length).ToLocalChecked();
-
-    MaybeLocal<Value> r = MakeCallback(cb.As<Function>(), 1, &buffer);
-
-    if (r.IsEmpty()) {
-      got_exception_ = true;
+    if (pending_body_len_ + length > kMaxBufferedBodySize && !FlushBody()) {
       llhttp_set_error_reason(&parser_, "HPE_JS_EXCEPTION:JS Exception");
       return HPE_USER;
     }
 
+    if (pending_body_len_ == 0) {
+      pending_body_ = at;
+    } else {
+      if (body_buf_.empty()) {
+        body_buf_.reserve(kMaxBufferedBodySize);
+        body_buf_.assign(pending_body_, pending_body_ + pending_body_len_);
+      }
+      body_buf_.insert(body_buf_.end(), at, at + length);
+    }
+    pending_body_len_ += length;
+
     return 0;
   }
 
+  bool FlushBody() {
+    if (pending_body_len_ == 0) return true;
+
+    const char* data = body_buf_.empty() ? pending_body_ : body_buf_.data();
+    size_t length = pending_body_len_;
+    pending_body_len_ = 0;
+
+    if (got_exception_) {
+      body_buf_.clear();
+      return true;
+    }
+
+    Environment* env = this->env();
+    HandleScope handle_scope(env->isolate());
+
+    Local<Value> cb = CachedCallback(kOnBody, kOnBodyCallback);
+    if (!cb->IsFunction()) {
+      body_buf_.clear();
+      return true;
+    }
+
+    Local<Value> buffer = Buffer::Copy(env, data, length).ToLocalChecked();
+    body_buf_.clear();
+
+    if (MakeCallback(cb.As<Function>(), 1, &buffer).IsEmpty()) {
+      got_exception_ = true;
+      return false;
+    }
+
+    return true;
+  }
 
   int on_message_complete() {
     HandleScope scope(env()->isolate());
 
-    // Important: Pop from the lists BEFORE resetting the last_message_start_
-    // otherwise std::set.erase will fail.
+    if (!FlushBody()) return -1;
+
     if (connectionsList_ != nullptr) {
-      connectionsList_->Pop(this);
       connectionsList_->PopActive(this);
     }
 
     last_message_start_ = 0;
-
-    if (connectionsList_ != nullptr) {
-      connectionsList_->Push(this);
-    }
 
     if (num_fields_)
       Flush();  // Flush trailing HTTP headers.
 
     header_pairs_ = 0;
 
-    Local<Object> obj = object();
-    Local<Value> cb = obj->Get(env()->context(),
-                               kOnMessageComplete).ToLocalChecked();
+    Local<Value> cb =
+        CachedCallback(kOnMessageComplete, kOnMessageCompleteCallback);
 
     if (!cb->IsFunction())
       return 0;
@@ -630,6 +661,7 @@ class Parser : public AsyncWrap, public StreamListener {
     // it needs to be triggered manually.
     parser->EmitTraceEventDestroy();
     parser->EmitDestroy();
+    parser->ClearCachedCallbacks();
   }
 
   // TODO(@anonrig): Add V8 Fast API
@@ -732,14 +764,13 @@ class Parser : public AsyncWrap, public StreamListener {
 
     if (connectionsList != nullptr) {
       parser->connectionsList_ = connectionsList;
+      parser->received_data_ = false;
 
       // This protects from a DoS attack where an attacker establishes
       // the connection without sending any data on applications where
       // server.timeout is left to the default value of zero.
       parser->last_message_start_ = uv_hrtime();
 
-      // Important: Push into the lists AFTER setting the last_message_start_
-      // otherwise std::set.erase will fail later.
       parser->connectionsList_->Push(parser);
       parser->connectionsList_->PushActive(parser);
     } else {
@@ -851,19 +882,26 @@ class Parser : public AsyncWrap, public StreamListener {
       return;
 
     // Hooks for GetCurrentBuffer
+    const char* const outer_data = current_buffer_data_;
+    const size_t outer_len = current_buffer_len_;
     current_buffer_len_ = nread;
     current_buffer_data_ = buf.base;
 
     MakeCallback(cb.As<Function>(), 1, &ret);
 
-    current_buffer_len_ = 0;
-    current_buffer_data_ = nullptr;
+    current_buffer_len_ = outer_len;
+    current_buffer_data_ = outer_data;
   }
 
 
   Local<Value> Execute(const char* data, size_t len) {
     EscapableHandleScope scope(env()->isolate());
 
+    // A callback can run JS that executes the parser again, for example by
+    // pushing data into the socket synchronously. Restore the caller's buffer
+    // afterwards so that its own callbacks are checked against it.
+    const char* const outer_data = current_buffer_data_;
+    const size_t outer_len = current_buffer_len_;
     current_buffer_len_ = len;
     current_buffer_data_ = data;
     got_exception_ = false;
@@ -876,6 +914,9 @@ class Parser : public AsyncWrap, public StreamListener {
       err = llhttp_execute(&parser_, data, len);
       Save();
     }
+
+    // Deliver buffered body spans while `data` is still alive.
+    FlushBody();
 
     // Calculate bytes read and resume after Upgrade/CONNECT pause
     size_t nread = len;
@@ -895,8 +936,8 @@ class Parser : public AsyncWrap, public StreamListener {
       llhttp_pause(&parser_);
     }
 
-    current_buffer_len_ = 0;
-    current_buffer_data_ = nullptr;
+    current_buffer_len_ = outer_len;
+    current_buffer_data_ = outer_data;
 
     // If there was an exception in one of the callbacks
     if (got_exception_)
@@ -946,6 +987,9 @@ class Parser : public AsyncWrap, public StreamListener {
     Local<Value> headers_v[kMaxHeaderFieldsCount * 2];
 
     for (size_t i = 0; i < num_values_; ++i) {
+      // Field names are not internalized: header names are attacker
+      // controlled, so a flood of unique names would grow V8's string table
+      // and pay the interning cost on every request with no dedup benefit.
       headers_v[i * 2] = fields_[i].ToString(env());
       headers_v[i * 2 + 1] = values_[i].ToTrimmedString(env());
     }
@@ -981,9 +1025,30 @@ class Parser : public AsyncWrap, public StreamListener {
   }
 
 
+  void ClearCachedCallbacks() {
+    Local<Value> undefined = Undefined(env()->isolate());
+    object()->SetInternalField(kOnHeadersCompleteCallback, undefined);
+    object()->SetInternalField(kOnBodyCallback, undefined);
+    object()->SetInternalField(kOnMessageCompleteCallback, undefined);
+  }
+
+  // Keep cached callbacks on the JS object so they do not keep the parser
+  // alive when a callback closes over it.
+  Local<Value> CachedCallback(uint32_t index, int field) {
+    Local<Object> obj = object();
+    Local<Value> cb = obj->GetInternalField(field).As<Value>();
+    if (cb->IsFunction()) return cb;
+
+    cb = obj->Get(env()->context(), index).ToLocalChecked();
+    if (cb->IsFunction()) obj->SetInternalField(field, cb);
+    return cb;
+  }
+
   void Init(llhttp_type_t type, uint64_t max_http_header_size,
             uint32_t lenient_flags) {
     llhttp_init(&parser_, type, &settings);
+
+    ClearCachedCallbacks();
 
     if (lenient_flags & kLenientHeaders) {
       llhttp_set_lenient_headers(&parser_, 1);
@@ -1032,6 +1097,7 @@ class Parser : public AsyncWrap, public StreamListener {
     headers_completed_ = false;
     max_http_header_size_ = max_http_header_size;
     header_pairs_ = 0;
+    max_header_pairs_ = -1;
   }
 
 
@@ -1051,21 +1117,23 @@ class Parser : public AsyncWrap, public StreamListener {
 
     header_pairs_ += 2;
 
-    Local<Value> max_header_pairs_v;
-    if (!object()
-             ->Get(env()->context(),
-                   FIXED_ONE_BYTE_STRING(env()->isolate(), "maxHeaderPairs"))
-             .ToLocal(&max_header_pairs_v)) {
-      got_exception_ = true;
-      return -1;
+    if (max_header_pairs_ < 0) {
+      Local<Value> max_header_pairs_v;
+      if (!object()
+               ->Get(env()->context(),
+                     FIXED_ONE_BYTE_STRING(env()->isolate(), "maxHeaderPairs"))
+               .ToLocal(&max_header_pairs_v)) {
+        got_exception_ = true;
+        return -1;
+      }
+
+      const double value = max_header_pairs_v->IsNumber()
+                               ? max_header_pairs_v.As<Number>()->Value()
+                               : 0;
+      max_header_pairs_ = value > 0 ? value : 0;
     }
 
-    if (!max_header_pairs_v->IsNumber()) {
-      return 0;
-    }
-
-    const double max_header_pairs = max_header_pairs_v.As<Number>()->Value();
-    if (max_header_pairs > 0 && header_pairs_ > max_header_pairs) {
+    if (max_header_pairs_ > 0 && header_pairs_ > max_header_pairs_) {
       llhttp_set_error_reason(&parser_, "HPE_HEADER_OVERFLOW:Header overflow");
       return HPE_USER;
     }
@@ -1105,14 +1173,21 @@ class Parser : public AsyncWrap, public StreamListener {
   bool is_being_freed_ = false;
   size_t current_buffer_len_;
   const char* current_buffer_data_;
+  const char* pending_body_ = nullptr;
+  size_t pending_body_len_ = 0;
+  std::vector<char> body_buf_;
   bool headers_completed_ = false;
   size_t header_pairs_ = 0;
+  double max_header_pairs_ = -1;
   bool pending_pause_ = false;
+  bool received_data_ = false;
   uint64_t header_nread_ = 0;
   uint64_t chunk_extensions_nread_ = 0;
   uint64_t max_http_header_size_;
   uint64_t last_message_start_;
   ConnectionsList* connectionsList_;
+  ParserListNode all_node_;
+  ParserListNode active_node_;
 
   BaseObjectPtr<BindingData> binding_data_;
 
@@ -1126,6 +1201,11 @@ class Parser : public AsyncWrap, public StreamListener {
       if (parser->is_being_freed_) {
         return 0;
       }
+      if (!parser->IsInCurrentBuffer(args...)) {
+        llhttp_set_error_reason(
+            p, "HPE_REENTRANT_EXECUTE:Parser re-entered in the middle of data");
+        return HPE_USER;
+      }
       int rv = (parser->*Member)(std::forward<Args>(args)...);
       if (rv == 0) {
         rv = parser->MaybePause();
@@ -1134,24 +1214,54 @@ class Parser : public AsyncWrap, public StreamListener {
     }
   };
 
+  // A nested Execute() that stops in the middle of a span (e.g. a chunk of the
+  // body) leaves llhttp pointing into the nested call's buffer, which can be
+  // freed by the time the outer call reports the span. Data callbacks must
+  // only ever see the buffer that is being executed.
+  bool IsInCurrentBuffer() const {
+    return true;
+  }
+  bool IsInCurrentBuffer(const char* at, size_t length) const {
+    const uintptr_t begin = reinterpret_cast<uintptr_t>(current_buffer_data_);
+    const uintptr_t pos = reinterpret_cast<uintptr_t>(at);
+    return pos >= begin && pos - begin <= current_buffer_len_ &&
+           length <= current_buffer_len_ - (pos - begin);
+  }
+
   typedef int (Parser::*Call)();
   typedef int (Parser::*DataCall)(const char* at, size_t length);
 
   static const llhttp_settings_t settings;
 };
 
-bool ParserComparator::operator()(const Parser* lhs, const Parser* rhs) const {
-  if (lhs->last_message_start_ == 0 && rhs->last_message_start_ == 0) {
-    // When both parsers are idle, guarantee strict order by
-    // comparing pointers as ints.
-    return lhs < rhs;
-  } else if (lhs->last_message_start_ == 0) {
-    return true;
-  } else if (rhs->last_message_start_ == 0) {
-    return false;
-  }
+namespace {
 
-  return lhs->last_message_start_ < rhs->last_message_start_;
+// Append `node` at the tail of the list headed by `head`, unlinking it from
+// any list it is currently in.
+void ListPushBack(ParserListNode* head, ParserListNode* node) {
+  node->Remove();
+  node->prev = head->prev;
+  node->next = head;
+  head->prev->next = node;
+  head->prev = node;
+}
+
+}  // anonymous namespace
+
+void ConnectionsList::Push(Parser* parser) {
+  ListPushBack(&all_connections_, &parser->all_node_);
+}
+
+void ConnectionsList::Pop(Parser* parser) {
+  parser->all_node_.Remove();
+}
+
+void ConnectionsList::PushActive(Parser* parser) {
+  ListPushBack(&active_connections_, &parser->active_node_);
+}
+
+void ConnectionsList::PopActive(Parser* parser) {
+  parser->active_node_.Remove();
 }
 
 void ConnectionsList::New(const FunctionCallbackInfo<Value>& args) {
@@ -1169,8 +1279,10 @@ void ConnectionsList::All(const FunctionCallbackInfo<Value>& args) {
   ASSIGN_OR_RETURN_UNWRAP(&list, args.This());
 
   LocalVector<Value> result(isolate);
-  result.reserve(list->all_connections_.size());
-  for (auto parser : list->all_connections_) {
+  for (ParserListNode* node = list->all_connections_.next;
+       node != &list->all_connections_;
+       node = node->next) {
+    Parser* parser = ContainerOf(&Parser::all_node_, node);
     result.emplace_back(parser->object());
   }
 
@@ -1186,9 +1298,11 @@ void ConnectionsList::Idle(const FunctionCallbackInfo<Value>& args) {
   ASSIGN_OR_RETURN_UNWRAP(&list, args.This());
 
   LocalVector<Value> result(isolate);
-  result.reserve(list->all_connections_.size());
-  for (auto parser : list->all_connections_) {
-    if (parser->last_message_start_ == 0) {
+  for (ParserListNode* node = list->all_connections_.next;
+       node != &list->all_connections_;
+       node = node->next) {
+    Parser* parser = ContainerOf(&Parser::all_node_, node);
+    if (parser->last_message_start_ == 0 || !parser->received_data_) {
       result.emplace_back(parser->object());
     }
   }
@@ -1205,8 +1319,10 @@ void ConnectionsList::Active(const FunctionCallbackInfo<Value>& args) {
   ASSIGN_OR_RETURN_UNWRAP(&list, args.This());
 
   LocalVector<Value> result(isolate);
-  result.reserve(list->active_connections_.size());
-  for (auto parser : list->active_connections_) {
+  for (ParserListNode* node = list->active_connections_.next;
+       node != &list->active_connections_;
+       node = node->next) {
+    Parser* parser = ContainerOf(&Parser::active_node_, node);
     result.emplace_back(parser->object());
   }
 
@@ -1250,14 +1366,11 @@ void ConnectionsList::Expired(const FunctionCallbackInfo<Value>& args) {
     return args.GetReturnValue().Set(Array::New(isolate, 0));
   }
 
-  auto iter = list->active_connections_.begin();
-  auto end = list->active_connections_.end();
-
   LocalVector<Value> result(isolate);
-  result.reserve(list->active_connections_.size());
-  while (iter != end) {
-    Parser* parser = *iter;
-    iter++;
+  ParserListNode* node = list->active_connections_.next;
+  while (node != &list->active_connections_) {
+    Parser* parser = ContainerOf(&Parser::active_node_, node);
+    node = node->next;
 
     // Check for expiration.
     if (
@@ -1269,7 +1382,7 @@ void ConnectionsList::Expired(const FunctionCallbackInfo<Value>& args) {
     ) {
       result.emplace_back(parser->object());
 
-      list->active_connections_.erase(parser);
+      parser->active_node_.Remove();
     }
   }
 

@@ -6,9 +6,11 @@
 
 #include "src/execution/isolate.h"
 #include "src/objects/string-inl.h"
+#include "src/regexp/regexp-ast-printer.h"
 #include "src/regexp/regexp-ast.h"
 #include "src/regexp/regexp-macro-assembler.h"
 #include "src/regexp/regexp.h"
+#include "src/regexp/special-case.h"
 #include "src/strings/char-predicates-inl.h"
 #include "src/utils/ostreams.h"
 #include "src/utils/utils.h"
@@ -53,20 +55,14 @@ class RegExpTextBuilder {
       : zone_(zone), flags_(flags), terms_(terms_storage), text_(zone) {}
   void AddCharacter(base::uc16 character);
   void AddUnicodeCharacter(base::uc32 character);
-  void AddEscapedUnicodeCharacter(base::uc32 character);
   void AddAtom(RegExpTree* atom);
   void AddTerm(RegExpTree* term);
   void AddClassRanges(RegExpClassRanges* cc);
-  void FlushPendingSurrogate();
   void FlushText();
   RegExpTree* PopLastAtom();
   RegExpTree* ToRegExp();
 
  private:
-  static const base::uc16 kNoPendingSurrogate = 0;
-
-  void AddLeadSurrogate(base::uc16 lead_surrogate);
-  void AddTrailSurrogate(base::uc16 trail_surrogate);
   void FlushCharacters();
   bool NeedsDesugaringForUnicode(RegExpClassRanges* cc);
   bool NeedsDesugaringForIgnoreCase(base::uc32 c);
@@ -82,53 +78,11 @@ class RegExpTextBuilder {
   Zone* const zone_;
   const RegExpFlags flags_;
   ZoneList<base::uc16>* characters_ = nullptr;
-  base::uc16 pending_surrogate_ = kNoPendingSurrogate;
   SmallRegExpTreeVector* terms_;
   SmallRegExpTreeVector text_;
 };
 
-void RegExpTextBuilder::AddLeadSurrogate(base::uc16 lead_surrogate) {
-  DCHECK(unibrow::Utf16::IsLeadSurrogate(lead_surrogate));
-  FlushPendingSurrogate();
-  // Hold onto the lead surrogate, waiting for a trail surrogate to follow.
-  pending_surrogate_ = lead_surrogate;
-}
-
-void RegExpTextBuilder::AddTrailSurrogate(base::uc16 trail_surrogate) {
-  DCHECK(unibrow::Utf16::IsTrailSurrogate(trail_surrogate));
-  if (pending_surrogate_ != kNoPendingSurrogate) {
-    base::uc16 lead_surrogate = pending_surrogate_;
-    pending_surrogate_ = kNoPendingSurrogate;
-    DCHECK(unibrow::Utf16::IsLeadSurrogate(lead_surrogate));
-    base::uc32 combined =
-        unibrow::Utf16::CombineSurrogatePair(lead_surrogate, trail_surrogate);
-    if (NeedsDesugaringForIgnoreCase(combined)) {
-      AddClassRangesForDesugaring(combined);
-    } else {
-      ZoneList<base::uc16> surrogate_pair(2, zone());
-      surrogate_pair.Add(lead_surrogate, zone());
-      surrogate_pair.Add(trail_surrogate, zone());
-      RegExpAtom* atom =
-          zone()->New<RegExpAtom>(surrogate_pair.ToConstVector());
-      AddAtom(atom);
-    }
-  } else {
-    pending_surrogate_ = trail_surrogate;
-    FlushPendingSurrogate();
-  }
-}
-
-void RegExpTextBuilder::FlushPendingSurrogate() {
-  if (pending_surrogate_ != kNoPendingSurrogate) {
-    DCHECK(IsUnicodeMode());
-    base::uc32 c = pending_surrogate_;
-    pending_surrogate_ = kNoPendingSurrogate;
-    AddClassRangesForDesugaring(c);
-  }
-}
-
 void RegExpTextBuilder::FlushCharacters() {
-  FlushPendingSurrogate();
   if (characters_ != nullptr) {
     RegExpTree* atom = zone()->New<RegExpAtom>(characters_->ToConstVector());
     characters_ = nullptr;
@@ -154,7 +108,10 @@ void RegExpTextBuilder::FlushText() {
 }
 
 void RegExpTextBuilder::AddCharacter(base::uc16 c) {
-  FlushPendingSurrogate();
+  if (NeedsDesugaringForIgnoreCase(c)) {
+    AddClassRangesForDesugaring(c);
+    return;
+  }
   if (characters_ == nullptr) {
     characters_ = zone()->New<ZoneList<base::uc16>>(4, zone());
   }
@@ -164,23 +121,22 @@ void RegExpTextBuilder::AddCharacter(base::uc16 c) {
 void RegExpTextBuilder::AddUnicodeCharacter(base::uc32 c) {
   if (c > static_cast<base::uc32>(unibrow::Utf16::kMaxNonSurrogateCharCode)) {
     DCHECK(IsUnicodeMode());
-    AddLeadSurrogate(unibrow::Utf16::LeadSurrogate(c));
-    AddTrailSurrogate(unibrow::Utf16::TrailSurrogate(c));
-  } else if (IsUnicodeMode() && unibrow::Utf16::IsLeadSurrogate(c)) {
-    AddLeadSurrogate(c);
-  } else if (IsUnicodeMode() && unibrow::Utf16::IsTrailSurrogate(c)) {
-    AddTrailSurrogate(c);
+    if (NeedsDesugaringForIgnoreCase(c)) {
+      AddClassRangesForDesugaring(c);
+    } else {
+      ZoneList<base::uc16> surrogate_pair(2, zone());
+      surrogate_pair.Add(unibrow::Utf16::LeadSurrogate(c), zone());
+      surrogate_pair.Add(unibrow::Utf16::TrailSurrogate(c), zone());
+      RegExpAtom* atom =
+          zone()->template New<RegExpAtom>(surrogate_pair.ToConstVector());
+      AddAtom(atom);
+    }
+  } else if (IsUnicodeMode() && (unibrow::Utf16::IsLeadSurrogate(c) ||
+                                 unibrow::Utf16::IsTrailSurrogate(c))) {
+    AddClassRangesForDesugaring(c);
   } else {
     AddCharacter(static_cast<base::uc16>(c));
   }
-}
-
-void RegExpTextBuilder::AddEscapedUnicodeCharacter(base::uc32 character) {
-  // A lead or trail surrogate parsed via escape sequence will not
-  // pair up with any preceding lead or following trail surrogate.
-  FlushPendingSurrogate();
-  AddUnicodeCharacter(character);
-  FlushPendingSurrogate();
 }
 
 void RegExpTextBuilder::AddClassRanges(RegExpClassRanges* cr) {
@@ -237,15 +193,18 @@ bool RegExpTextBuilder::NeedsDesugaringForUnicode(RegExpClassRanges* cc) {
   return false;
 }
 
-// We only use this for characters made of surrogate pairs.  All other
-// characters outside of character classes are made case independent in the
-// code generation.
+// Desugar supplementary characters with case equivalents and BMP characters
+// with supplementary equivalents. Other atoms are folded during code
+// generation.
 bool RegExpTextBuilder::NeedsDesugaringForIgnoreCase(base::uc32 c) {
 #ifdef V8_INTL_SUPPORT
   if (IsUnicodeMode() && ignore_case()) {
+    if (c <= unibrow::Utf16::kMaxNonSurrogateCharCode) {
+      return RegExpCaseFolding::HasSupplementaryEquivalents(
+          static_cast<base::uc16>(c));
+    }
     icu::UnicodeSet set(c, c);
-    set.closeOver(USET_CASE_INSENSITIVE);
-    set.removeAllStrings();
+    RegExpCaseFolding::CloseOver(set, RegExpCaseFolding::Mode::kUnicode);
     return set.size() > 1;
   }
   // In the case where ICU is not included, we act as if the unicode flag is
@@ -255,7 +214,6 @@ bool RegExpTextBuilder::NeedsDesugaringForIgnoreCase(base::uc32 c) {
 }
 
 RegExpTree* RegExpTextBuilder::PopLastAtom() {
-  FlushPendingSurrogate();
   RegExpTree* atom;
   if (characters_ != nullptr) {
     base::Vector<const base::uc16> char_vector = characters_->ToConstVector();
@@ -279,9 +237,9 @@ RegExpTree* RegExpTextBuilder::PopLastAtom() {
 
 RegExpTree* RegExpTextBuilder::ToRegExp() {
   FlushText();
-  size_t num_alternatives = terms_->size();
-  if (num_alternatives == 0) return zone()->New<RegExpEmpty>();
-  if (num_alternatives == 1) return terms_->back();
+  size_t number_of_terms = terms_->size();
+  if (number_of_terms == 0) return zone()->New<RegExpEmpty>();
+  if (number_of_terms == 1) return terms_->back();
   return zone()->New<RegExpAlternative>(zone()->New<ZoneList<RegExpTree*>>(
       base::VectorOf(terms_->begin(), terms_->size()), zone()));
 }
@@ -297,7 +255,6 @@ class RegExpBuilder {
         text_builder_(RegExpTextBuilder{zone, &terms_, flags}) {}
   void AddCharacter(base::uc16 character);
   void AddUnicodeCharacter(base::uc32 character);
-  void AddEscapedUnicodeCharacter(base::uc32 character);
   // "Adds" an empty expression. Does nothing except consume a
   // following quantifier
   void AddEmpty();
@@ -358,12 +315,16 @@ class RegExpParserState : public ZoneObject {
         group_type_(group_type),
         lookaround_type_(lookaround_type),
         disjunction_capture_index_(disjunction_capture_index),
-        capture_name_(capture_name) {
+        capture_name_(capture_name),
+        non_participating_capture_group_intervals_(zone) {
     if (previous_state != nullptr) {
-      non_participating_capture_group_interval_ =
-          previous_state->non_participating_capture_group_interval();
+      non_participating_capture_group_intervals_.insert(
+          non_participating_capture_group_intervals_.begin(),
+          previous_state->non_participating_capture_group_intervals_);
     }
   }
+  using IntervalVector = SmallZoneVector<Interval, 1>;
+
   // Parser state of containing expression, if any.
   RegExpParserState* previous_state() const { return previous_state_; }
   bool IsSubexpression() { return previous_state_ != nullptr; }
@@ -380,8 +341,8 @@ class RegExpParserState : public ZoneObject {
   // The name of the current sub-expression, if group_type is CAPTURE. Only
   // used for named captures.
   const ZoneVector<base::uc16>* capture_name() const { return capture_name_; }
-  std::pair<int, int> non_participating_capture_group_interval() const {
-    return non_participating_capture_group_interval_;
+  const IntervalVector& non_participating_capture_group_intervals() const {
+    return non_participating_capture_group_intervals_;
   }
 
   bool IsNamedCapture() const { return capture_name_ != nullptr; }
@@ -411,14 +372,23 @@ class RegExpParserState : public ZoneObject {
   }
 
   void NewAlternative(int captures_started) {
-    if (non_participating_capture_group_interval().second != 0) {
-      // Extend the non-participating interval.
-      non_participating_capture_group_interval_.second = captures_started;
+    // Nothing to do if there were no new captures started before the
+    // alternative.
+    if (capture_index() == captures_started) return;
+
+    // +1 to create a closed interval (capture_index() is exclusive).
+    int from = capture_index() + 1;
+    int to = captures_started;
+    DCHECK_LE(from, to);
+    // Extend the last interval if we increase its range by exactly 1.
+    if (!non_participating_capture_group_intervals().empty() &&
+        non_participating_capture_group_intervals().back().to() + 1 == to) {
+      Interval& interval = non_participating_capture_group_intervals_.back();
+      DCHECK(!interval.is_empty());
+      DCHECK_GE(from, interval.from());
+      interval = interval.Union({from, to});
     } else {
-      // Create new non-participating interval from the start of the current
-      // enclosing group to all captures created within that group so far.
-      non_participating_capture_group_interval_ =
-          std::make_pair(capture_index(), captures_started);
+      non_participating_capture_group_intervals_.push_back({from, to});
     }
   }
 
@@ -435,11 +405,11 @@ class RegExpParserState : public ZoneObject {
   const int disjunction_capture_index_;
   // Stored capture name (if any).
   const ZoneVector<base::uc16>* const capture_name_;
-  // Interval of (named) capture indices ]from, to] that are not participating
-  // in the current state (i.e. they cannot match).
+  // List of Intervals of (named) capture indices [from, to] that are not
+  // participating in the current state (i.e. they cannot match).
   // Capture indices are not participating if they were created in a different
   // alternative.
-  std::pair<int, int> non_participating_capture_group_interval_;
+  IntervalVector non_participating_capture_group_intervals_;
 };
 
 template <class CharT>
@@ -496,8 +466,7 @@ class RegExpParserImpl final {
                                    base::uc32* character);
   base::uc32 ParseClassSetCharacter();
   // Parses and returns a single escaped character.
-  base::uc32 ParseCharacterEscape(InClassEscapeState in_class_escape_state,
-                                  bool* is_escaped_unicode_character);
+  base::uc32 ParseCharacterEscape(InClassEscapeState in_class_escape_state);
 
   void AddMaybeSimpleCaseFoldedRange(ZoneList<CharacterRange>* ranges,
                                      CharacterRange new_range);
@@ -974,6 +943,7 @@ RegExpTree* RegExpParserImpl<CharT>::ParseDisjunction() {
         // Restore previous state.
         state = state->previous_state();
         builder = state->builder();
+        flags_ = builder->flags();
 
         builder->AddAtom(body);
         // For compatibility with JSC and ES3, we allow quantifiers after
@@ -1203,15 +1173,9 @@ RegExpTree* RegExpParserImpl<CharT>::ParseDisjunction() {
           // AtomEscape ::
           //   CharacterEscape
           default: {
-            bool is_escaped_unicode_character = false;
             base::uc32 c = ParseCharacterEscape(
-                InClassEscapeState::kNotInClass,
-                &is_escaped_unicode_character CHECK_FAILED);
-            if (is_escaped_unicode_character) {
-              builder->AddEscapedUnicodeCharacter(c);
-            } else {
-              builder->AddCharacter(c);
-            }
+                InClassEscapeState::kNotInClass CHECK_FAILED);
+            builder->AddUnicodeCharacter(c);
             break;
           }
         }
@@ -1623,8 +1587,8 @@ template <class CharT>
 bool RegExpParserImpl<CharT>::CreateNamedCaptureAtIndex(
     const RegExpParserState* state, int index) {
   const ZoneVector<base::uc16>* name = state->capture_name();
-  const std::pair<int, int> non_participating_capture_group_interval =
-      state->non_participating_capture_group_interval();
+  const auto& non_participating_capture_group_intervals =
+      state->non_participating_capture_group_intervals();
   DCHECK(0 < index && index <= captures_started_);
   DCHECK_NOT_NULL(name);
 
@@ -1645,8 +1609,23 @@ bool RegExpParserImpl<CharT>::CreateNamedCaptureAtIndex(
         DCHECK_NOT_NULL(named_capture_indices);
         DCHECK(!named_capture_indices->is_empty());
         for (int named_index : *named_capture_indices) {
-          if (named_index < non_participating_capture_group_interval.first ||
-              named_index > non_participating_capture_group_interval.second) {
+          bool is_duplicate = true;
+          for (Interval interval : non_participating_capture_group_intervals) {
+            DCHECK(!interval.is_empty());
+            // We can stop as soon as we are inside one non-participating
+            // interval. There can't be a non-participating and participating
+            // interval, as intervals are never decreasing.
+            if (interval.Contains(named_index)) {
+              is_duplicate = false;
+              break;
+            }
+            // Intervals are ordered strictly increasing, so we can stop early
+            // when the current interval is past the current index.
+            if (named_index <= interval.from()) {
+              break;
+            }
+          }
+          if (is_duplicate) {
             ReportError(RegExpError::kDuplicateCaptureGroupName);
             return false;
           }
@@ -1655,6 +1634,15 @@ bool RegExpParserImpl<CharT>::CreateNamedCaptureAtIndex(
         ReportError(RegExpError::kDuplicateCaptureGroupName);
         return false;
       }
+    }
+  }
+  if (v8_flags.js_regexp_duplicate_named_groups) {
+    // Check for nested named captures. This is necessary to find duplicate
+    // named captures within the same disjunct.
+    RegExpParserState* parent_state = state->previous_state();
+    if (parent_state && parent_state->IsInsideCaptureGroup(name)) {
+      ReportError(RegExpError::kDuplicateCaptureGroupName);
+      return false;
     }
   }
 
@@ -2307,8 +2295,7 @@ bool RegExpParserImpl<CharT>::ParseUnlimitedLengthHexNumber(int max_value,
 // https://tc39.es/ecma262/#prod-CharacterEscape
 template <class CharT>
 base::uc32 RegExpParserImpl<CharT>::ParseCharacterEscape(
-    InClassEscapeState in_class_escape_state,
-    bool* is_escaped_unicode_character) {
+    InClassEscapeState in_class_escape_state) {
   DCHECK_EQ('\\', current());
   DCHECK(has_next());
 
@@ -2412,10 +2399,7 @@ base::uc32 RegExpParserImpl<CharT>::ParseCharacterEscape(
     case 'u': {
       Advance();
       base::uc32 value;
-      if (ParseUnicodeEscape(&value)) {
-        *is_escaped_unicode_character = true;
-        return value;
-      }
+      if (ParseUnicodeEscape(&value)) return value;
       if (IsUnicodeMode()) {
         // With /u or /v, invalid escapes are not treated as identity escapes.
         ReportError(RegExpError::kInvalidUnicodeEscape);
@@ -2557,8 +2541,7 @@ void RegExpParserImpl<CharT>::ParseClassEscape(
                                    add_unicode_case_equivalents);
   if (*is_class_escape) return;
 
-  bool dummy = false;  // Unused.
-  *char_out = ParseCharacterEscape(kInClassEscape, &dummy);
+  *char_out = ParseCharacterEscape(kInClassEscape);
 }
 
 // https://tc39.es/ecma262/#prod-CharacterClassEscape
@@ -2768,8 +2751,7 @@ base::uc32 RegExpParserImpl<CharT>::ParseClassSetCharacter() {
     static constexpr InClassEscapeState kInClassEscape =
         InClassEscapeState::kInClass;
 
-    bool dummy = false;  // Unused.
-    return ParseCharacterEscape(kInClassEscape, &dummy);
+    return ParseCharacterEscape(kInClassEscape);
   }
   if (IsClassSetSyntaxCharacter(c)) {
     ReportError(RegExpError::kInvalidCharacterInClass);
@@ -3039,6 +3021,13 @@ RegExpTree* RegExpParserImpl<CharT>::ParseCharacterClass(
     Advance();
     RegExpClassRanges::ClassRangesFlags character_class_flags;
     if (is_negated) character_class_flags = RegExpClassRanges::NEGATED;
+    if (!ignore_case()) {
+      character_class_flags |= RegExpClassRanges::NO_CASE_FOLDING_NEEDED;
+    }
+    if (sizeof(CharT) == 1) {
+      // No surrogate pairs.
+      character_class_flags |= RegExpClassRanges::IS_CERTAINLY_ONE_CODE_POINT;
+    }
     return zone()->template New<RegExpClassRanges>(zone(), ranges,
                                                    character_class_flags);
   } else {
@@ -3100,11 +3089,14 @@ bool RegExpParserImpl<CharT>::Parse(RegExpCompileData* result) {
 
   DCHECK_NOT_NULL(tree);
   DCHECK_EQ(error_, RegExpError::kNone);
-  if (v8_flags.trace_regexp_parser) {
+#ifdef V8_ENABLE_REGEXP_DIAGNOSTICS
+  if (V8_UNLIKELY(v8_flags.trace_regexp_parser)) {
     StdoutStream os;
-    tree->Print(os, zone());
+    RegExpAstNodePrinter printer(os, nullptr, zone());
+    printer.Print(tree);
     os << "\n";
   }
+#endif
 
   result->tree = tree;
   const int capture_count = captures_started();
@@ -3127,13 +3119,7 @@ void RegExpBuilder::AddUnicodeCharacter(base::uc32 c) {
   text_builder().AddUnicodeCharacter(c);
 }
 
-void RegExpBuilder::AddEscapedUnicodeCharacter(base::uc32 character) {
-  pending_empty_ = false;
-  text_builder().AddEscapedUnicodeCharacter(character);
-}
-
 void RegExpBuilder::AddEmpty() {
-  text_builder().FlushPendingSurrogate();
   pending_empty_ = true;
 }
 

@@ -1,4 +1,3 @@
-// Flags: --expose-internals
 'use strict';
 
 const common = require('../common');
@@ -12,6 +11,7 @@ if (!isMainThread) {
 const assert = require('assert');
 const fs = require('fs');
 const tmpdir = require('../common/tmpdir');
+const { defaultTraceFileName } = require('../common/trace_events');
 
 try {
   require('trace_events');
@@ -24,11 +24,6 @@ if (!process.permission) {
 
   const allowed = tmpdir.resolve('allowed');
   const outside = tmpdir.resolve('outside');
-  const traceFilePattern = tmpdir.resolve(
-    'outside',
-    // eslint-disable-next-line no-template-curly-in-string
-    'denied-node-trace.${rotation}.log');
-  const traceFile = tmpdir.resolve('outside', 'denied-node-trace.1.log');
   fs.mkdirSync(allowed);
   fs.mkdirSync(outside);
 
@@ -36,17 +31,13 @@ if (!process.permission) {
     '--permission',
     '--allow-fs-read=*',
     `--allow-fs-write=${allowed}`,
-    '--trace-event-file-pattern',
-    traceFilePattern,
     __filename,
     'child',
-    traceFile,
   ], { cwd: outside });
   return;
 }
 
 assert.strictEqual(process.argv[2], 'child');
-const traceFile = process.argv[3];
 
 assert.throws(() => {
   fs.writeFileSync('canary', 'x');
@@ -64,7 +55,7 @@ assert.throws(() => {
 }, common.expectsError({
   code: 'ERR_ACCESS_DENIED',
   permission: 'FileSystemWrite',
-  resource: traceFile,
+  resource: defaultTraceFileName,
 }));
 
-assert.strictEqual(fs.existsSync(traceFile), false);
+assert.strictEqual(fs.existsSync(defaultTraceFileName), false);

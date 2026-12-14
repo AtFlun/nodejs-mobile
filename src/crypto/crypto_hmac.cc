@@ -1,6 +1,7 @@
 #include "crypto/crypto_hmac.h"
 #include "async_wrap-inl.h"
 #include "base_object-inl.h"
+#include "crypto/crypto_hash.h"
 #include "crypto/crypto_keys.h"
 #include "crypto/crypto_sig.h"
 #include "crypto/crypto_util.h"
@@ -69,7 +70,7 @@ void Hmac::New(const FunctionCallbackInfo<Value>& args) {
 void Hmac::HmacInit(const char* hash_type, const char* key, int key_len) {
   HandleScope scope(env()->isolate());
 
-  Digest md = Digest::FromName(hash_type);
+  Digest md = GetDigest(env(), hash_type);
   if (!md) [[unlikely]] {
     return THROW_ERR_CRYPTO_INVALID_DIGEST(
         env(), "Invalid digest: %s", hash_type);
@@ -78,7 +79,7 @@ void Hmac::HmacInit(const char* hash_type, const char* key, int key_len) {
     key = "";
   }
 
-  ctx_ = HMACCtxPointer::New();
+  ctx_ = NewHmacContext(env(), md);
   ncrypto::Buffer<const void> key_buf{
       .data = key,
       .len = static_cast<size_t>(key_len),
@@ -141,6 +142,9 @@ void Hmac::HmacDigest(const FunctionCallbackInfo<Value>& args) {
       return ThrowCryptoError(env, ERR_get_error(), "Failed to finalize HMAC");
     }
     hmac->ctx_.reset();
+  } else {
+    // The context has already been finalized; never emit unwritten bytes.
+    buf.len = 0;
   }
 
   Local<Value> ret;
@@ -154,8 +158,7 @@ void Hmac::HmacDigest(const FunctionCallbackInfo<Value>& args) {
 }
 
 HmacConfig::HmacConfig(HmacConfig&& other) noexcept
-    : job_mode(other.job_mode),
-      mode(other.mode),
+    : mode(other.mode),
       key(std::move(other.key)),
       data(std::move(other.data)),
       signature(std::move(other.signature)),
@@ -169,11 +172,8 @@ HmacConfig& HmacConfig::operator=(HmacConfig&& other) noexcept {
 
 void HmacConfig::MemoryInfo(MemoryTracker* tracker) const {
   tracker->TrackField("key", key);
-  // If the job is sync, then the HmacConfig does not own the data
-  if (IsCryptoJobAsync(job_mode)) {
-    tracker->TrackFieldWithSize("data", data.size());
-    tracker->TrackFieldWithSize("signature", signature.size());
-  }
+  tracker->TraitTrackInline(data, "data");
+  tracker->TraitTrackInline(signature, "signature");
 }
 
 Maybe<void> HmacTraits::AdditionalConfig(
@@ -182,8 +182,6 @@ Maybe<void> HmacTraits::AdditionalConfig(
     unsigned int offset,
     HmacConfig* params) {
   Environment* env = Environment::GetCurrent(args);
-
-  params->job_mode = mode;
 
   CHECK(args[offset]->IsUint32());  // SignConfiguration::Mode
   params->mode =
@@ -226,7 +224,8 @@ Maybe<void> HmacTraits::AdditionalConfig(
 bool HmacTraits::DeriveBits(Environment* env,
                             const HmacConfig& params,
                             ByteSource* out,
-                            CryptoJobMode mode) {
+                            CryptoJobMode mode,
+                            CryptoErrorStore* errors) {
   auto ctx = HMACCtxPointer::New();
 
   ncrypto::Buffer<const void> key_buf{

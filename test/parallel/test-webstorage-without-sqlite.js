@@ -1,7 +1,5 @@
 'use strict';
 
-// Flags: --experimental-webstorage --localstorage-file=./test/fixtures/empty.js
-
 const { hasSQLite } = require('../common');
 const assert = require('node:assert');
 

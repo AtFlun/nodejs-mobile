@@ -1,4 +1,3 @@
-#include <signal.h>
 // Copyright 2017 the V8 project authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
@@ -16,7 +15,8 @@
 // 2. Any changes must be reviewed by someone from the crash reporting
 //    or security team. See OWNERS for suggested reviewers.
 //
-// For more information, see https://goo.gl/yMeyUY.
+// For more information, see:
+// https://docs.google.com/document/d/17y4kxuHFrVxAiuCP_FFtFA2HP5sNPsCD10KEx17Hz6M
 //
 // For the code that runs in the trap handler itself, see handler-inside.cc.
 
@@ -139,6 +139,7 @@ int RegisterHandlerData(
     abort();
   }
 
+  TrapHandlerGuard active_guard;
   MetadataLock lock;
 
   if (kEnableSlowChecks) {
@@ -214,6 +215,7 @@ void ReleaseHandlerData(int index) {
   // Remove the data from the global list if it's there.
   CodeProtectionInfo* data = nullptr;
   {
+    TrapHandlerGuard active_guard;
     MetadataLock lock;
 
     data = gCodeObjects[index].code_info;
@@ -233,6 +235,7 @@ void ReleaseHandlerData(int index) {
 }
 
 bool RegisterV8Sandbox(uintptr_t base, size_t size) {
+  TrapHandlerGuard active_guard;
   SandboxRecordsLock lock;
 
 #ifdef DEBUG
@@ -256,6 +259,7 @@ bool RegisterV8Sandbox(uintptr_t base, size_t size) {
 }
 
 void UnregisterV8Sandbox(uintptr_t base, size_t size) {
+  TrapHandlerGuard active_guard;
   SandboxRecordsLock lock;
 
   SandboxRecord* current = gSandboxRecordsHead;
@@ -277,8 +281,6 @@ void UnregisterV8Sandbox(uintptr_t base, size_t size) {
   }
   free(current);
 }
-
-int* GetThreadInWasmThreadLocalAddress() { return &g_thread_in_wasm_code; }
 
 size_t GetRecoveredTrapCount() {
   return gRecoveredTrapCount.load(std::memory_order_relaxed);
@@ -308,8 +310,15 @@ bool EnableTrapHandler(bool use_v8_handler) {
   if (!V8_TRAP_HANDLER_SUPPORTED) {
     return false;
   }
+
+  // "Warm-up" the TrapHandlerGuard mechanism to ensure that if any
+  // initialization is required for its thread-local storage, it is done now
+  // and not inside the signal handler. We're being extra cautious here, it's
+  // unclear if this is really necessary.
+  TrapHandlerGuard active_guard;
+
   if (use_v8_handler) {
-    g_is_trap_handler_enabled = false;
+    g_is_trap_handler_enabled = RegisterDefaultTrapHandler();
     return g_is_trap_handler_enabled;
   }
   g_is_trap_handler_enabled = true;
@@ -318,11 +327,4 @@ bool EnableTrapHandler(bool use_v8_handler) {
 
 void SetLandingPad(uintptr_t landing_pad) { gLandingPad.store(landing_pad); }
 
-#if defined(BUILDING_V8_SHARED_PRIVATE) || defined(USING_V8_SHARED_PRIVATE)
-void AssertThreadNotInWasm() {
-  TH_DCHECK(!g_is_trap_handler_enabled || !g_thread_in_wasm_code);
-}
-#endif
-
-bool TryHandleSignal(int, siginfo_t*, void*) { return false; }
 }  // namespace v8::internal::trap_handler

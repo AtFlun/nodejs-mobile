@@ -3,6 +3,7 @@ import * as fixtures from '../common/fixtures.mjs';
 import { basename, join } from 'node:path';
 import { describe, it, run } from 'node:test';
 import { dot, spec, tap } from 'node:test/reporters';
+import consumers from 'node:stream/consumers';
 import assert from 'node:assert';
 import util from 'node:util';
 
@@ -89,7 +90,7 @@ describe('require(\'node:test\').run', { concurrency: true }, () => {
 
   it('should support timeout', async () => {
     const stream = run({ timeout: 50, files: [
-      fixtures.path('test-runner', 'plan', 'timeout-basic.mjs'),
+      fixtures.path('test-runner', 'run-timeout.mjs'),
     ] });
     stream.on('test:fail', common.mustCall((data) => {
       assert.strictEqual(data.details.error.failureType, 'testTimeoutFailure');
@@ -139,34 +140,31 @@ describe('require(\'node:test\').run', { concurrency: true }, () => {
   describe('should be piped with spec reporter', () => {
     it('new spec', async () => {
       const specReporter = new spec();
-      const result = await run({
+      const result = await consumers.text(run({
         files: [join(testFixtures, 'default-behavior/test/random.cjs')]
-      }).compose(specReporter).toArray();
-      const stringResults = result.map((bfr) => bfr.toString());
-      assert.match(stringResults[0], /this should pass/);
-      assert.match(stringResults[1], /tests 1/);
-      assert.match(stringResults[1], /pass 1/);
+      }).compose(specReporter));
+      assert.match(result, /this should pass/);
+      assert.match(result, /tests 1/);
+      assert.match(result, /pass 1/);
     });
 
     it('spec()', async () => {
       const specReporter = spec();
-      const result = await run({
+      const result = await consumers.text(run({
         files: [join(testFixtures, 'default-behavior/test/random.cjs')]
-      }).compose(specReporter).toArray();
-      const stringResults = result.map((bfr) => bfr.toString());
-      assert.match(stringResults[0], /this should pass/);
-      assert.match(stringResults[1], /tests 1/);
-      assert.match(stringResults[1], /pass 1/);
+      }).compose(specReporter));
+      assert.match(result, /this should pass/);
+      assert.match(result, /tests 1/);
+      assert.match(result, /pass 1/);
     });
 
     it('spec', async () => {
-      const result = await run({
+      const result = await consumers.text(run({
         files: [join(testFixtures, 'default-behavior/test/random.cjs')]
-      }).compose(spec).toArray();
-      const stringResults = result.map((bfr) => bfr.toString());
-      assert.match(stringResults[0], /this should pass/);
-      assert.match(stringResults[1], /tests 1/);
-      assert.match(stringResults[1], /pass 1/);
+      }).compose(spec));
+      assert.match(result, /this should pass/);
+      assert.match(result, /tests 1/);
+      assert.match(result, /pass 1/);
     });
   });
 
@@ -675,6 +673,14 @@ describe('require(\'node:test\').run', { concurrency: true }, () => {
         }));
     });
 
+    it('should only allow object in options.env', () => {
+      [Symbol(), [], () => {}, 0, 1, 0n, 1n, '', '1', true, false]
+        .forEach((env) => assert.throws(() => run({ files: [], env }), {
+          code: 'ERR_INVALID_ARG_TYPE',
+          message: /The "options\.env" property must be of type object\./
+        }));
+    });
+
     it('should not allow files and globPatterns used together', () => {
       assert.throws(() => run({ files: ['a.js'], globPatterns: ['*.js'] }), {
         code: 'ERR_INVALID_ARG_VALUE'
@@ -864,6 +870,48 @@ describe('forceExit', () => {
   });
 });
 
+describe('with isolation="none"', () => {
+  const isolationNoneFixture = fixtures.path('test-runner', 'test-runner-isolation-none.mjs');
+
+  it('should pass only to children', async () => {
+    const child = await common.spawnPromisified(process.execPath, [
+      isolationNoneFixture,
+      '--file', join(testFixtures, 'test_only.js'),
+      '--only',
+    ]);
+
+    assert.strictEqual(child.stderr, '');
+    assert.strictEqual(child.code, 0);
+    assert.match(child.stdout, /ok 1 - this should be executed/);
+    assert.match(child.stdout, /# tests 1/);
+  });
+
+  it('should skip tests not matching testNamePatterns - RegExp', async () => {
+    const child = await common.spawnPromisified(process.execPath, [
+      isolationNoneFixture,
+      '--file', join(testFixtures, 'default-behavior/test/skip_by_name.cjs'),
+      '--name-pattern', 'executed',
+    ]);
+
+    assert.strictEqual(child.stderr, '');
+    assert.strictEqual(child.code, 0);
+    assert.match(child.stdout, /ok 1 - this should be executed/);
+    assert.match(child.stdout, /# tests 1/);
+  });
+
+  it('should skip tests matching testSkipPatterns - RegExp', async () => {
+    const child = await common.spawnPromisified(process.execPath, [
+      isolationNoneFixture,
+      '--file', join(testFixtures, 'default-behavior/test/skip_by_name.cjs'),
+      '--skip-pattern', 'skipped',
+    ]);
+
+    assert.strictEqual(child.stderr, '');
+    assert.strictEqual(child.code, 0);
+    assert.match(child.stdout, /ok 1 - this should be executed/);
+    assert.match(child.stdout, /# tests 1/);
+  });
+});
 
 // exitHandler doesn't run until after the tests / after hooks finish.
 process.on('exit', () => {

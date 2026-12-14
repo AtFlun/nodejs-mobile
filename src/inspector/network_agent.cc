@@ -33,7 +33,7 @@ static void ThrowEventError(v8::Isolate* isolate, const std::string& message) {
 std::unique_ptr<protocol::Network::Headers>
 NetworkAgent::createHeadersFromObject(v8::Local<v8::Context> context,
                                       Local<Object> headers_obj) {
-  HandleScope handle_scope(context->GetIsolate());
+  HandleScope handle_scope(Isolate::GetCurrent());
   Isolate* isolate = env_->isolate();
 
   std::unique_ptr<protocol::DictionaryValue> dict =
@@ -58,7 +58,7 @@ NetworkAgent::createHeadersFromObject(v8::Local<v8::Context> context,
       ThrowEventError(isolate, "Invalid header value in event");
       return {};
     }
-    dict->setString(ToProtocolString(context->GetIsolate(), property_name),
+    dict->setString(ToProtocolString(Isolate::GetCurrent(), property_name),
                     property_value);
   }
 
@@ -69,7 +69,7 @@ NetworkAgent::createHeadersFromObject(v8::Local<v8::Context> context,
 std::unique_ptr<protocol::Network::Request>
 NetworkAgent::createRequestFromObject(v8::Local<v8::Context> context,
                                       Local<Object> request) {
-  HandleScope handle_scope(context->GetIsolate());
+  HandleScope handle_scope(Isolate::GetCurrent());
   Isolate* isolate = env_->isolate();
   protocol::String url;
   if (!ObjectGetProtocolString(context, request, "url").To(&url)) {
@@ -106,7 +106,7 @@ NetworkAgent::createRequestFromObject(v8::Local<v8::Context> context,
 std::unique_ptr<protocol::Network::Response>
 NetworkAgent::createResponseFromObject(v8::Local<v8::Context> context,
                                        Local<Object> response) {
-  HandleScope handle_scope(context->GetIsolate());
+  HandleScope handle_scope(Isolate::GetCurrent());
   Isolate* isolate = env_->isolate();
   protocol::String url;
   if (!ObjectGetProtocolString(context, response, "url").To(&url)) {
@@ -153,7 +153,7 @@ NetworkAgent::createResponseFromObject(v8::Local<v8::Context> context,
 std::unique_ptr<protocol::Network::WebSocketResponse>
 NetworkAgent::createWebSocketResponse(v8::Local<v8::Context> context,
                                       Local<Object> response) {
-  HandleScope handle_scope(context->GetIsolate());
+  HandleScope handle_scope(Isolate::GetCurrent());
   Isolate* isolate = env_->isolate();
   int status;
   if (!ObjectGetInt(context, response, "status").To(&status)) {

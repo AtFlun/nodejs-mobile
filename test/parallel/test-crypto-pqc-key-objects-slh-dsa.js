@@ -101,7 +101,7 @@ for (const asymmetricKeyType of [
 
   if (!hasOpenSSL(3, 5)) {
     assert.throws(() => createPublicKey(keys.public), {
-      code: hasOpenSSL(3) ? 'ERR_OSSL_EVP_DECODE_ERROR' : 'ERR_OSSL_EVP_UNSUPPORTED_ALGORITHM',
+      code: hasOpenSSL(3) ? 'ERR_OSSL_UNSUPPORTED' : 'ERR_OSSL_PEM_NO_START_LINE',
     });
 
     assert.throws(() => createPrivateKey(keys.private), {
@@ -133,6 +133,15 @@ for (const asymmetricKeyType of [
     // eslint-disable-next-line @stylistic/js/max-len
     assert.throws(() => createPublicKey({ format, key: { kty: jwk.kty, alg: jwk.alg, pub: Buffer.alloc(1).toString('base64url') } }),
                   { code: 'ERR_CRYPTO_INVALID_JWK' });
+
+    // Importing a private JWK where pub does not match priv should fail.
+    assert.throws(
+      () => createPrivateKey({
+        format,
+        key: { ...jwk, pub: `${jwk.pub[0] === 'A' ? 'B' : 'A'}${jwk.pub.slice(1)}` },
+      }),
+      { code: 'ERR_CRYPTO_INVALID_JWK' }
+    );
 
     // JWK round-trip
     assert.partialDeepStrictEqual(jwk, createPublicKey({ format, key: jwk }).export({ format }));

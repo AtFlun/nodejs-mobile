@@ -180,9 +180,9 @@
           'type': 'static_library',
           'sources': [
             '<!@pymod_do_main(GN-scraper "<(ZLIB_ROOT)/BUILD.gn" "\\"zlib\\".*?sources = ")',
-            '<(ZLIB_ROOT)/cpu-features.c',
+      'cpu-features.c',
           ],
-          'include_dirs': [ '<(ZLIB_ROOT)' ],
+      'include_dirs': [ '<(ZLIB_ROOT)', '/mnt/d/nodejs-mobile-build/android-ndk-r27/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/include' ],
           'direct_dependent_settings': {
             'include_dirs': [ '<(ZLIB_ROOT)' ],
           },

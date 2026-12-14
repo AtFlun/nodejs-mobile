@@ -7,8 +7,8 @@
   "classes": [
     {
       "textRaw": "Class: `AbortController`",
-      "type": "class",
       "name": "AbortController",
+      "type": "class",
       "meta": {
         "added": [
           "v15.0.0",
@@ -22,12 +22,12 @@
           }
         ]
       },
-      "desc": "<p>A utility class used to signal cancelation in selected <code>Promise</code>-based APIs.\nThe API is based on the Web API <a href=\"globals.html#class-abortcontroller\" class=\"type\">&lt;AbortController&gt;</a>.</p>\n<pre><code class=\"language-js\">const ac = new AbortController();\n\nac.signal.addEventListener('abort', () => console.log('Aborted!'),\n                           { once: true });\n\nac.abort();\n\nconsole.log(ac.signal.aborted);  // Prints true\n</code></pre>",
+      "desc": "<p>A utility class used to signal cancelation in selected <code>Promise</code>-based APIs.\nThe API is based on the Web API <a href=\"globals.html#class-abortcontroller\"><code>&#x3C;AbortController></code></a>.</p>\n<pre><code class=\"language-js\">const ac = new AbortController();\n\nac.signal.addEventListener('abort', () => console.log('Aborted!'),\n                           { once: true });\n\nac.abort();\n\nconsole.log(ac.signal.aborted);  // Prints true\n</code></pre>",
       "methods": [
         {
           "textRaw": "`abortController.abort([reason])`",
-          "type": "method",
           "name": "abort",
+          "type": "method",
           "meta": {
             "added": [
               "v15.0.0",
@@ -51,7 +51,8 @@
                   "textRaw": "`reason` {any} An optional reason, retrievable on the `AbortSignal`'s `reason` property.",
                   "name": "reason",
                   "type": "any",
-                  "desc": "An optional reason, retrievable on the `AbortSignal`'s `reason` property."
+                  "desc": "An optional reason, retrievable on the `AbortSignal`'s `reason` property.",
+                  "optional": true
                 }
               ]
             }
@@ -61,9 +62,9 @@
       ],
       "properties": [
         {
-          "textRaw": "`signal` Type: {AbortSignal}",
+          "textRaw": "Type: {AbortSignal}",
+          "name": "signal",
           "type": "AbortSignal",
-          "name": "Type",
           "meta": {
             "added": [
               "v15.0.0",
@@ -76,8 +77,8 @@
     },
     {
       "textRaw": "Class: `AbortSignal`",
-      "type": "class",
       "name": "AbortSignal",
+      "type": "class",
       "meta": {
         "added": [
           "v15.0.0",
@@ -85,12 +86,12 @@
         ],
         "changes": []
       },
-      "desc": "<ul>\n<li>Extends: <a href=\"events.html#class-eventtarget\" class=\"type\">&lt;EventTarget&gt;</a></li>\n</ul>\n<p>The <code>AbortSignal</code> is used to notify observers when the\n<code>abortController.abort()</code> method is called.</p>",
+      "desc": "<ul>\n<li>Extends: <a href=\"events.html#class-eventtarget\"><code>&#x3C;EventTarget></code></a></li>\n</ul>\n<p>The <code>AbortSignal</code> is used to notify observers when the\n<code>abortController.abort()</code> method is called.</p>",
       "classMethods": [
         {
           "textRaw": "Static method: `AbortSignal.abort([reason])`",
-          "type": "classMethod",
           "name": "abort",
+          "type": "classMethod",
           "meta": {
             "added": [
               "v15.12.0",
@@ -109,26 +110,27 @@
           },
           "signatures": [
             {
-              "return": {
-                "textRaw": "Returns: {AbortSignal}",
-                "name": "return",
-                "type": "AbortSignal"
-              },
               "params": [
                 {
                   "textRaw": "`reason` {any}",
                   "name": "reason",
-                  "type": "any"
+                  "type": "any",
+                  "optional": true
                 }
-              ]
+              ],
+              "return": {
+                "textRaw": "Returns: {AbortSignal}",
+                "name": "return",
+                "type": "AbortSignal"
+              }
             }
           ],
           "desc": "<p>Returns a new already aborted <code>AbortSignal</code>.</p>"
         },
         {
           "textRaw": "Static method: `AbortSignal.timeout(delay)`",
-          "type": "classMethod",
           "name": "timeout",
+          "type": "classMethod",
           "meta": {
             "added": [
               "v17.3.0",
@@ -152,8 +154,8 @@
         },
         {
           "textRaw": "Static method: `AbortSignal.any(signals)`",
-          "type": "classMethod",
           "name": "any",
+          "type": "classMethod",
           "meta": {
             "added": [
               "v20.3.0",
@@ -165,10 +167,10 @@
             {
               "params": [
                 {
-                  "textRaw": "`signals` {AbortSignal\\[]} The `AbortSignal`s of which to compose a new `AbortSignal`.",
+                  "textRaw": "`signals` {Iterable} An iterable of {AbortSignal}s from which to compose a new {AbortSignal}.",
                   "name": "signals",
-                  "type": "AbortSignal\\[]",
-                  "desc": "The `AbortSignal`s of which to compose a new `AbortSignal`."
+                  "type": "Iterable",
+                  "desc": "An iterable of {AbortSignal}s from which to compose a new {AbortSignal}."
                 }
               ]
             }
@@ -179,8 +181,8 @@
       "events": [
         {
           "textRaw": "Event: `'abort'`",
-          "type": "event",
           "name": "abort",
+          "type": "event",
           "meta": {
             "added": [
               "v15.0.0",
@@ -194,9 +196,9 @@
       ],
       "properties": [
         {
-          "textRaw": "`aborted` Type: {boolean}",
+          "textRaw": "Type: {boolean}",
+          "name": "aborted",
           "type": "boolean",
-          "name": "Type",
           "meta": {
             "added": [
               "v15.0.0",
@@ -207,9 +209,9 @@
           "desc": "<p>True after the <code>AbortController</code> has been aborted.</p>"
         },
         {
-          "textRaw": "`onabort` Type: {Function}",
+          "textRaw": "Type: {Function}",
+          "name": "onabort",
           "type": "Function",
-          "name": "Type",
           "meta": {
             "added": [
               "v15.0.0",
@@ -220,9 +222,9 @@
           "desc": "<p>An optional callback function that may be set by user code to be notified\nwhen the <code>abortController.abort()</code> function has been called.</p>"
         },
         {
-          "textRaw": "`reason` Type: {any}",
+          "textRaw": "Type: {any}",
+          "name": "reason",
           "type": "any",
-          "name": "Type",
           "meta": {
             "added": [
               "v17.2.0",
@@ -236,8 +238,8 @@
       "methods": [
         {
           "textRaw": "`abortSignal.throwIfAborted()`",
-          "type": "method",
           "name": "throwIfAborted",
+          "type": "method",
           "meta": {
             "added": [
               "v17.3.0",
@@ -256,44 +258,44 @@
     },
     {
       "textRaw": "Class: `Blob`",
-      "type": "class",
       "name": "Blob",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
         ],
         "changes": []
       },
-      "desc": "<p>See <a href=\"buffer.html#class-blob\" class=\"type\">&lt;Blob&gt;</a>.</p>"
+      "desc": "<p>See <a href=\"buffer.html#class-blob\"><code>&#x3C;Blob></code></a>.</p>"
     },
     {
       "textRaw": "Class: `BroadcastChannel`",
-      "type": "class",
       "name": "BroadcastChannel",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
         ],
         "changes": []
       },
-      "desc": "<p>See <a href=\"worker_threads.html#class-broadcastchannel-extends-eventtarget\" class=\"type\">&lt;BroadcastChannel&gt;</a>.</p>"
+      "desc": "<p>See <a href=\"worker_threads.html#class-broadcastchannel-extends-eventtarget\"><code>&#x3C;BroadcastChannel></code></a>.</p>"
     },
     {
       "textRaw": "Class: `Buffer`",
-      "type": "class",
       "name": "Buffer",
+      "type": "class",
       "meta": {
         "added": [
           "v0.1.103"
         ],
         "changes": []
       },
-      "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function\" class=\"type\">&lt;Function&gt;</a></li>\n</ul>\n<p>Used to handle binary data. See the <a href=\"buffer.html\">buffer section</a>.</p>"
+      "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Function\"><code>&#x3C;Function></code></a></li>\n</ul>\n<p>Used to handle binary data. See the <a href=\"buffer.html\">buffer section</a>.</p>"
     },
     {
       "textRaw": "Class: `ByteLengthQueuingStrategy`",
-      "type": "class",
       "name": "ByteLengthQueuingStrategy",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -313,27 +315,30 @@
     },
     {
       "textRaw": "Class: `CloseEvent`",
-      "type": "class",
       "name": "CloseEvent",
+      "type": "class",
       "meta": {
         "added": [
           "v23.0.0"
         ],
         "changes": []
       },
-      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/CloseEvent\" class=\"type\">&lt;CloseEvent&gt;</a>. Disable this API\nwith the <a href=\"cli.html#--no-experimental-websocket\"><code>--no-experimental-websocket</code></a> CLI flag.</p>"
+      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/CloseEvent\"><code>&#x3C;CloseEvent></code></a>. Disable this API\nwith the <a href=\"cli.html#--no-experimental-websocket\"><code>--no-experimental-websocket</code></a> CLI flag.</p>"
     },
     {
       "textRaw": "Class: `CompressionStream`",
-      "type": "class",
       "name": "CompressionStream",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
         ],
         "changes": [
           {
-            "version": "v24.7.0",
+            "version": [
+              "v24.7.0",
+              "v22.20.0"
+            ],
             "pr-url": "https://github.com/nodejs/node/pull/59464",
             "description": "format now accepts `brotli` value."
           },
@@ -351,8 +356,8 @@
     },
     {
       "textRaw": "Class: `CountQueuingStrategy`",
-      "type": "class",
       "name": "CountQueuingStrategy",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -372,8 +377,8 @@
     },
     {
       "textRaw": "Class: `Crypto`",
-      "type": "class",
       "name": "Crypto",
+      "type": "class",
       "meta": {
         "added": [
           "v17.6.0",
@@ -392,12 +397,12 @@
           }
         ]
       },
-      "desc": "<p>A browser-compatible implementation of <a href=\"webcrypto.html#class-crypto\" class=\"type\">&lt;Crypto&gt;</a>. This global is available\nonly if the Node.js binary was compiled with including support for the\n<code>node:crypto</code> module.</p>"
+      "desc": "<p>A browser-compatible implementation of <a href=\"webcrypto.html#class-crypto\"><code>&#x3C;Crypto></code></a>. This global is available\nonly if the Node.js binary was compiled with including support for the <code>node:crypto</code> module.</p>"
     },
     {
       "textRaw": "Class: `CryptoKey`",
-      "type": "class",
       "name": "CryptoKey",
+      "type": "class",
       "meta": {
         "added": [
           "v17.6.0",
@@ -416,12 +421,12 @@
           }
         ]
       },
-      "desc": "<p>A browser-compatible implementation of <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a>. This global is available\nonly if the Node.js binary was compiled with including support for the\n<code>node:crypto</code> module.</p>"
+      "desc": "<p>A browser-compatible implementation of <a href=\"webcrypto.html#class-cryptokey\"><code>&#x3C;CryptoKey></code></a>. This global is available\nonly if the Node.js binary was compiled with including support for the <code>node:crypto</code> module.</p>"
     },
     {
       "textRaw": "Class: `CustomEvent`",
-      "type": "class",
       "name": "CustomEvent",
+      "type": "class",
       "meta": {
         "added": [
           "v18.7.0",
@@ -448,19 +453,22 @@
           }
         ]
       },
-      "desc": "<p>A browser-compatible implementation of <a href=\"events.html#class-customevent\" class=\"type\">&lt;CustomEvent&gt;</a>.</p>"
+      "desc": "<p>A browser-compatible implementation of <a href=\"events.html#class-customevent\"><code>&#x3C;CustomEvent></code></a>.</p>"
     },
     {
       "textRaw": "Class: `DecompressionStream`",
-      "type": "class",
       "name": "DecompressionStream",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
         ],
         "changes": [
           {
-            "version": "v24.7.0",
+            "version": [
+              "v24.7.0",
+              "v22.20.0"
+            ],
             "pr-url": "https://github.com/nodejs/node/pull/59464",
             "description": "format now accepts `brotli` value."
           },
@@ -478,20 +486,20 @@
     },
     {
       "textRaw": "Class: `DOMException`",
-      "type": "class",
       "name": "DOMException",
+      "type": "class",
       "meta": {
         "added": [
           "v17.0.0"
         ],
         "changes": []
       },
-      "desc": "<p>The WHATWG <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/DOMException\" class=\"type\">&lt;DOMException&gt;</a> class.</p>"
+      "desc": "<p>The WHATWG <a href=\"https://developer.mozilla.org/docs/Web/API/DOMException\"><code>&#x3C;DOMException></code></a> class.</p>"
     },
     {
       "textRaw": "Class: `Event`",
-      "type": "class",
       "name": "Event",
+      "type": "class",
       "meta": {
         "added": [
           "v15.0.0"
@@ -508,8 +516,8 @@
     },
     {
       "textRaw": "Class: `EventSource`",
-      "type": "class",
       "name": "EventSource",
+      "type": "class",
       "meta": {
         "added": [
           "v22.3.0",
@@ -518,13 +526,13 @@
         "changes": []
       },
       "stability": 1,
-      "stabilityText": "Experimental. Enable this API with the [`--experimental-eventsource`][] CLI flag.",
-      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/EventSource\" class=\"type\">&lt;EventSource&gt;</a>.</p>"
+      "stabilityText": "Experimental. Enable this API with the `--experimental-eventsource` CLI flag.",
+      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/EventSource\"><code>&#x3C;EventSource></code></a>.</p>"
     },
     {
       "textRaw": "Class: `EventTarget`",
-      "type": "class",
       "name": "EventTarget",
+      "type": "class",
       "meta": {
         "added": [
           "v15.0.0"
@@ -541,20 +549,20 @@
     },
     {
       "textRaw": "Class: `File`",
-      "type": "class",
       "name": "File",
+      "type": "class",
       "meta": {
         "added": [
           "v20.0.0"
         ],
         "changes": []
       },
-      "desc": "<p>See <a href=\"buffer.html#class-file\" class=\"type\">&lt;File&gt;</a>.</p>"
+      "desc": "<p>See <a href=\"buffer.html#class-file\"><code>&#x3C;File></code></a>.</p>"
     },
     {
       "textRaw": "Class: `FormData`",
-      "type": "class",
       "name": "FormData",
+      "type": "class",
       "meta": {
         "added": [
           "v17.6.0",
@@ -575,12 +583,12 @@
           }
         ]
       },
-      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/FormData\" class=\"type\">&lt;FormData&gt;</a>.</p>"
+      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/FormData\"><code>&#x3C;FormData></code></a>.</p>"
     },
     {
       "textRaw": "Class: `Headers`",
-      "type": "class",
       "name": "Headers",
+      "type": "class",
       "meta": {
         "added": [
           "v17.5.0",
@@ -601,12 +609,12 @@
           }
         ]
       },
-      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Headers\" class=\"type\">&lt;Headers&gt;</a>.</p>"
+      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/Headers\"><code>&#x3C;Headers></code></a>.</p>"
     },
     {
       "textRaw": "Class: `MessageChannel`",
-      "type": "class",
       "name": "MessageChannel",
+      "type": "class",
       "meta": {
         "added": [
           "v15.0.0"
@@ -617,20 +625,20 @@
     },
     {
       "textRaw": "Class: `MessageEvent`",
-      "type": "class",
       "name": "MessageEvent",
+      "type": "class",
       "meta": {
         "added": [
           "v15.0.0"
         ],
         "changes": []
       },
-      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent\" class=\"type\">&lt;MessageEvent&gt;</a>.</p>"
+      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/MessageEvent\"><code>&#x3C;MessageEvent></code></a>.</p>"
     },
     {
       "textRaw": "Class: `MessagePort`",
-      "type": "class",
       "name": "MessagePort",
+      "type": "class",
       "meta": {
         "added": [
           "v15.0.0"
@@ -641,22 +649,22 @@
     },
     {
       "textRaw": "Class: `Navigator`",
-      "type": "class",
       "name": "Navigator",
+      "type": "class",
       "meta": {
         "added": [
           "v21.0.0"
         ],
         "changes": []
       },
-      "stability": 1,
-      "stabilityText": ".1 - Active development. Disable this API with the [`--no-experimental-global-navigator`][] CLI flag.",
+      "stability": 1.1,
+      "stabilityText": "Active development. Disable this API with the `--no-experimental-global-navigator` CLI flag.",
       "desc": "<p>A partial implementation of the <a href=\"https://html.spec.whatwg.org/multipage/system-state.html#the-navigator-object\">Navigator API</a>.</p>"
     },
     {
       "textRaw": "Class: `PerformanceEntry`",
-      "type": "class",
       "name": "PerformanceEntry",
+      "type": "class",
       "meta": {
         "added": [
           "v19.0.0"
@@ -667,8 +675,8 @@
     },
     {
       "textRaw": "Class: `PerformanceMark`",
-      "type": "class",
       "name": "PerformanceMark",
+      "type": "class",
       "meta": {
         "added": [
           "v19.0.0"
@@ -679,8 +687,8 @@
     },
     {
       "textRaw": "Class: `PerformanceMeasure`",
-      "type": "class",
       "name": "PerformanceMeasure",
+      "type": "class",
       "meta": {
         "added": [
           "v19.0.0"
@@ -691,8 +699,8 @@
     },
     {
       "textRaw": "Class: `PerformanceObserver`",
-      "type": "class",
       "name": "PerformanceObserver",
+      "type": "class",
       "meta": {
         "added": [
           "v19.0.0"
@@ -703,8 +711,8 @@
     },
     {
       "textRaw": "Class: `PerformanceObserverEntryList`",
-      "type": "class",
       "name": "PerformanceObserverEntryList",
+      "type": "class",
       "meta": {
         "added": [
           "v19.0.0"
@@ -715,8 +723,8 @@
     },
     {
       "textRaw": "Class: `PerformanceResourceTiming`",
-      "type": "class",
       "name": "PerformanceResourceTiming",
+      "type": "class",
       "meta": {
         "added": [
           "v19.0.0"
@@ -726,9 +734,21 @@
       "desc": "<p>The <code>PerformanceResourceTiming</code> class. See <a href=\"perf_hooks.html#class-performanceresourcetiming\"><code>PerformanceResourceTiming</code></a> for\nmore details.</p>"
     },
     {
-      "textRaw": "Class: `ReadableByteStreamController`",
+      "textRaw": "Class: `QuotaExceededError`",
+      "name": "QuotaExceededError",
       "type": "class",
+      "meta": {
+        "added": [
+          "v26.0.0"
+        ],
+        "changes": []
+      },
+      "desc": "<p>The WHATWG <a href=\"https://developer.mozilla.org/docs/Web/API/QuotaExceededError\"><code>&#x3C;QuotaExceededError></code></a> class. Extends <a href=\"https://developer.mozilla.org/docs/Web/API/DOMException\"><code>&#x3C;DOMException></code></a>.</p>"
+    },
+    {
+      "textRaw": "Class: `ReadableByteStreamController`",
       "name": "ReadableByteStreamController",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -748,8 +768,8 @@
     },
     {
       "textRaw": "Class: `ReadableStream`",
-      "type": "class",
       "name": "ReadableStream",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -769,8 +789,8 @@
     },
     {
       "textRaw": "Class: `ReadableStreamBYOBReader`",
-      "type": "class",
       "name": "ReadableStreamBYOBReader",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -790,8 +810,8 @@
     },
     {
       "textRaw": "Class: `ReadableStreamBYOBRequest`",
-      "type": "class",
       "name": "ReadableStreamBYOBRequest",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -811,8 +831,8 @@
     },
     {
       "textRaw": "Class: `ReadableStreamDefaultController`",
-      "type": "class",
       "name": "ReadableStreamDefaultController",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -832,8 +852,8 @@
     },
     {
       "textRaw": "Class: `ReadableStreamDefaultReader`",
-      "type": "class",
       "name": "ReadableStreamDefaultReader",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -853,8 +873,8 @@
     },
     {
       "textRaw": "Class: `Request`",
-      "type": "class",
       "name": "Request",
+      "type": "class",
       "meta": {
         "added": [
           "v17.5.0",
@@ -875,12 +895,12 @@
           }
         ]
       },
-      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Request\" class=\"type\">&lt;Request&gt;</a>.</p>"
+      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/Request\"><code>&#x3C;Request></code></a>.</p>"
     },
     {
       "textRaw": "Class: `Response`",
-      "type": "class",
       "name": "Response",
+      "type": "class",
       "meta": {
         "added": [
           "v17.5.0",
@@ -901,26 +921,26 @@
           }
         ]
       },
-      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Response\" class=\"type\">&lt;Response&gt;</a>.</p>"
+      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/Response\"><code>&#x3C;Response></code></a>.</p>"
     },
     {
       "textRaw": "Class: `Storage`",
-      "type": "class",
       "name": "Storage",
+      "type": "class",
       "meta": {
         "added": [
           "v22.4.0"
         ],
         "changes": []
       },
-      "stability": 1,
-      "stabilityText": ".2 - Release candidate. Enable this API with [`--experimental-webstorage`][].",
-      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Storage\" class=\"type\">&lt;Storage&gt;</a>.</p>"
+      "stability": 1.2,
+      "stabilityText": "Release candidate. Disable this API with `--no-experimental-webstorage`.",
+      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/Storage\"><code>&#x3C;Storage></code></a>.</p>"
     },
     {
       "textRaw": "Class: `SubtleCrypto`",
-      "type": "class",
       "name": "SubtleCrypto",
+      "type": "class",
       "meta": {
         "added": [
           "v17.6.0",
@@ -934,12 +954,12 @@
           }
         ]
       },
-      "desc": "<p>A browser-compatible implementation of <a href=\"webcrypto.html#class-subtlecrypto\" class=\"type\">&lt;SubtleCrypto&gt;</a>. This global is available\nonly if the Node.js binary was compiled with including support for the\n<code>node:crypto</code> module.</p>"
+      "desc": "<p>A browser-compatible implementation of <a href=\"webcrypto.html#class-subtlecrypto\"><code>&#x3C;SubtleCrypto></code></a>. This global is available\nonly if the Node.js binary was compiled with including support for the <code>node:crypto</code> module.</p>"
     },
     {
       "textRaw": "Class: `TextDecoder`",
-      "type": "class",
       "name": "TextDecoder",
+      "type": "class",
       "meta": {
         "added": [
           "v11.0.0"
@@ -950,8 +970,8 @@
     },
     {
       "textRaw": "Class: `TextDecoderStream`",
-      "type": "class",
       "name": "TextDecoderStream",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -971,8 +991,8 @@
     },
     {
       "textRaw": "Class: `TextEncoder`",
-      "type": "class",
       "name": "TextEncoder",
+      "type": "class",
       "meta": {
         "added": [
           "v11.0.0"
@@ -983,8 +1003,8 @@
     },
     {
       "textRaw": "Class: `TextEncoderStream`",
-      "type": "class",
       "name": "TextEncoderStream",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -1004,8 +1024,8 @@
     },
     {
       "textRaw": "Class: `TransformStream`",
-      "type": "class",
       "name": "TransformStream",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -1025,8 +1045,8 @@
     },
     {
       "textRaw": "Class: `TransformStreamDefaultController`",
-      "type": "class",
       "name": "TransformStreamDefaultController",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -1046,8 +1066,8 @@
     },
     {
       "textRaw": "Class: `URL`",
-      "type": "class",
       "name": "URL",
+      "type": "class",
       "meta": {
         "added": [
           "v10.0.0"
@@ -1058,8 +1078,8 @@
     },
     {
       "textRaw": "Class: `URLPattern`",
-      "type": "class",
       "name": "URLPattern",
+      "type": "class",
       "meta": {
         "added": [
           "v24.0.0"
@@ -1072,8 +1092,8 @@
     },
     {
       "textRaw": "Class: `URLSearchParams`",
-      "type": "class",
       "name": "URLSearchParams",
+      "type": "class",
       "meta": {
         "added": [
           "v10.0.0"
@@ -1084,20 +1104,20 @@
     },
     {
       "textRaw": "Class: `WebAssembly`",
-      "type": "class",
       "name": "WebAssembly",
+      "type": "class",
       "meta": {
         "added": [
           "v8.0.0"
         ],
         "changes": []
       },
-      "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object\" class=\"type\">&lt;Object&gt;</a></li>\n</ul>\n<p>The object that acts as the namespace for all W3C\n<a href=\"https://webassembly.org\">WebAssembly</a> related functionality. See the\n<a href=\"https://developer.mozilla.org/en-US/docs/WebAssembly\">Mozilla Developer Network</a> for usage and compatibility.</p>"
+      "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object\"><code>&#x3C;Object></code></a></li>\n</ul>\n<p>The object that acts as the namespace for all W3C\n<a href=\"https://webassembly.org\">WebAssembly</a> related functionality. See the\n<a href=\"https://developer.mozilla.org/en-US/docs/WebAssembly\">Mozilla Developer Network</a> for usage and compatibility.</p>"
     },
     {
       "textRaw": "Class: `WebSocket`",
-      "type": "class",
       "name": "WebSocket",
+      "type": "class",
       "meta": {
         "added": [
           "v21.0.0",
@@ -1116,12 +1136,49 @@
           }
         ]
       },
-      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/WebSocket\" class=\"type\">&lt;WebSocket&gt;</a>. Disable this API\nwith the <a href=\"cli.html#--no-experimental-websocket\"><code>--no-experimental-websocket</code></a> CLI flag.</p>"
+      "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/WebSocket\"><code>&#x3C;WebSocket></code></a>. Disable this API\nwith the <a href=\"cli.html#--no-experimental-websocket\"><code>--no-experimental-websocket</code></a> CLI flag.</p>"
+    },
+    {
+      "textRaw": "Class: `Worker`",
+      "name": "Worker",
+      "type": "class",
+      "meta": {
+        "added": [
+          "v26.9.0"
+        ],
+        "changes": []
+      },
+      "stability": 1,
+      "stabilityText": "Experimental. Enable this API with the `--experimental-web-worker` CLI flag.",
+      "desc": "<p>A mostly browser-compatible implementation of Web Workers of the <a href=\"https://html.spec.whatwg.org/multipage/workers.html\">HTML Standard</a>,\nimplemented on top of <a href=\"worker_threads.html\"><code>node:worker_threads</code></a>. Threads created with it\nare given the <a href=\"https://developer.mozilla.org/docs/Web/API/DedicatedWorkerGlobalScope\"><code>&#x3C;DedicatedWorkerGlobalScope></code></a> API (<code>self</code>,\n<code>name</code>, <code>location</code>, <code>navigator</code>, <code>postMessage()</code>, <code>close()</code>, and\n<code>importScripts()</code>), in addition to the usual Node.js globals, such as <code>process</code>.</p>\n<pre><code class=\"language-js\">// worker.js\naddEventListener('message', (event) => {\n  postMessage(`${event.data} from ${name}!`);\n});\n</code></pre>\n<pre><code class=\"language-js\">// main.js\nconst worker = new Worker('./worker.js', { name: 'greeter' });\n\nworker.addEventListener('message', (event) => {\n  console.log(event.data); // Prints: Hello from greeter!\n  worker.terminate();\n});\n\nworker.postMessage('Hello');\n</code></pre>\n<p>Because their lifetime and sharing model depend on origins and\nbrowsing contexts, Node.js does not currently implement <code>SharedWorker</code>.</p>",
+      "modules": [
+        {
+          "textRaw": "Loading worker scripts",
+          "name": "loading_worker_scripts",
+          "type": "module",
+          "desc": "<p>Worker scripts are read synchronously from the local file system or from\nmemory rather than fetched over the network, which changes which URLs are\naccepted and how failures are reported:</p>\n<ul>\n<li><code>new Worker()</code> and <code>importScripts()</code> accept only <code>file:</code>, <code>data:</code>, and\n<code>blob:</code> URLs. Any other scheme makes <code>new Worker()</code> throw a\n<code>NotSupportedError</code> and <code>importScripts()</code> throw a <code>NetworkError</code>.</li>\n<li>A script that cannot be read makes <code>importScripts()</code> throw a <code>NetworkError</code>;\nfor <code>new Worker()</code> it fires an <code>error</code> event at the <code>Worker</code> object.</li>\n<li>Redirects, the <code>nosniff</code> check, and HTTP MIME type validation do not apply.\nMIME types are validated only for <code>data:</code> and <code>blob:</code> URLs. The\n<code>credentials</code> option is validated for API compatibility but has no effect,\nsince no network request is made.</li>\n<li>On the main thread, relative script URLs are resolved against the current\nworking directory, because there is no document base URL. Within a worker\nthey are resolved against the worker's own URL (as is done in the spec).</li>\n<li>For <code>blob:</code> URLs, the script must be held in memory, so blobs backed by a file,\nsuch as those returned by <a href=\"fs.html#fsopenasblobpath-options\"><code>fs.openAsBlob()</code></a>, cannot be used.</li>\n</ul>\n<p><a href=\"typescript.html#type-stripping\">Type stripping</a> only applies to module workers loaded from\n<code>file:</code> URLs. The <code>type</code> option, not the file extension, decides how an entry is\nrun, so a <code>.cts</code> entry is still evaluated as an ES module.</p>\n<p>Package resolution within a Web Worker, including the entry point, its\ndependencies, <code>import()</code>, <code>require()</code>, and <code>import.meta.resolve()</code>, applies\nthe <code>\"worker\"</code> <a href=\"packages.html#conditional-exports\">package condition</a> in addition to the usual conditions.\nThreads created through <a href=\"worker_threads.html\"><code>node:worker_threads</code></a> from within a Web Worker do\nnot apply it.</p>",
+          "displayName": "Loading worker scripts"
+        },
+        {
+          "textRaw": "Differences from the HTML Standard",
+          "name": "differences_from_the_html_standard",
+          "type": "module",
+          "desc": "<p>Besides script loading, mentioned above:</p>\n<ul>\n<li>Node.js has no origin model, so same-origin and cross-origin distinctions do\nnot exist and <code>location.origin</code> is <code>'null'</code> for every supported scheme.</li>\n<li><code>close()</code> terminates the worker immediately instead of following the\nspecification's \"closing flag\" algorithm, so code remaining in the current\ntask after <code>close()</code> is not executed.</li>\n<li>The worker global is the normal Node.js global object with\n<code>DedicatedWorkerGlobalScope</code> inserted into its prototype chain, rather than\na fresh global created from the interface. Node.js globals such as\n<code>process</code>, <code>Buffer</code>, and <code>require()</code> remain available to worker scripts.</li>\n<li><code>ErrorEvent</code>s dispatched at <code>Worker</code> instances include <code>message</code> and\n<code>error</code>, but <code>filename</code>, <code>lineno</code>, and <code>colno</code> are always <code>''</code>, <code>0</code>, and\n<code>0</code>. An uncaught exception terminates the worker thread, and an unhandled\n<code>error</code> event is not propagated further: it neither reaches the parent's\nglobal scope nor affects the exit code of the process.</li>\n<li>The following <a href=\"https://developer.mozilla.org/docs/Web/API/WorkerGlobalScope\"><code>&#x3C;WorkerGlobalScope></code></a> events are never dispatched, although\ntheir handler properties exist: <code>languagechange</code>, <code>online</code>, and <code>offline</code>,\nsince these concepts do not exist in Node.js; <code>rejectionhandled</code> and\n<code>unhandledrejection</code>, since Node.js exposes the equivalent does not\nimplement the <code>PromiseRejectionEvent</code> interface or the per-rejection\n<code>preventDefault()</code> behavior required by the HTML Standard.</li>\n<li>Module workers loaded from <code>file:</code> URLs support <a href=\"typescript.html#type-stripping\">type stripping</a>.</li>\n</ul>",
+          "displayName": "Differences from the HTML Standard"
+        },
+        {
+          "textRaw": "Web Workers and `node:worker_threads`",
+          "name": "web_workers_and_`node:worker_threads`",
+          "type": "module",
+          "desc": "<p>Every Web Worker is backed by a <a href=\"worker_threads.html\"><code>node:worker_threads</code></a> <a href=\"worker_threads.html#class-worker\"><code>&#x3C;Worker></code></a>, so the\ntwo APIs share their threading, structured clone, and transfer semantics.\nInside a worker, [<code>worker_threads.parentPort</code>][] is the port behind\n<code>self.postMessage()</code> and the worker's <code>message</code> events, <code>isMainThread</code> is\n<code>false</code>, and <code>workerData</code> is <code>undefined</code>.</p>\n<p>Web Workers, like <code>node:worker_threads</code> workers, keep the event loop alive by\ndefault. In Node.js, Web Workers implement the <a href=\"process.html#processrefmayberefable\">Refable protocol</a>, and can be\nref'd and unref'd using <code>process.ref(worker)</code> and <code>process.unref(worker)</code>.</p>\n<p>As a rule of thumb, use <a href=\"worker_threads.html\"><code>node:worker_threads</code></a> directly when a program\nneeds <code>workerData</code>, a custom <code>env</code> or <code>execArgv</code>, resource limits, stdio\nredirection, the <code>'online'</code> and <code>'exit'</code> events, or <code>worker.threadId</code>;\n<code>Worker</code> accepts only the <code>name</code>, <code>type</code>, and <code>credentials</code> options and,\nper the specification, its <code>terminate()</code> returns <code>undefined</code>, rather than\na promise. Threads started through <a href=\"worker_threads.html\"><code>node:worker_threads</code></a> are ordinary\nNode.js threads and do not get the worker global scope APIs.</p>",
+          "displayName": "Web Workers and `node:worker_threads`"
+        }
+      ]
     },
     {
       "textRaw": "Class: `WritableStream`",
-      "type": "class",
       "name": "WritableStream",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -1141,8 +1198,8 @@
     },
     {
       "textRaw": "Class: `WritableStreamDefaultController`",
-      "type": "class",
       "name": "WritableStreamDefaultController",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -1162,8 +1219,8 @@
     },
     {
       "textRaw": "Class: `WritableStreamDefaultWriter`",
-      "type": "class",
       "name": "WritableStreamDefaultWriter",
+      "type": "class",
       "meta": {
         "added": [
           "v18.0.0"
@@ -1185,8 +1242,8 @@
   "methods": [
     {
       "textRaw": "`atob(data)`",
-      "type": "method",
       "name": "atob",
+      "type": "method",
       "meta": {
         "added": [
           "v16.0.0"
@@ -1197,15 +1254,19 @@
       "stabilityText": "Legacy. Use `Buffer.from(data, 'base64')` instead.",
       "signatures": [
         {
-          "params": []
+          "params": [
+            {
+              "name": "data"
+            }
+          ]
         }
       ],
       "desc": "<p>Global alias for <a href=\"buffer.html#bufferatobdata\"><code>buffer.atob()</code></a>.</p>\n<p>An automated migration is available (<a href=\"https://github.com/nodejs/userland-migrations/tree/main/recipes/buffer-atob-btoa\">source</a>):</p>\n<pre><code class=\"language-bash\">npx codemod@latest @nodejs/buffer-atob-btoa\n</code></pre>"
     },
     {
       "textRaw": "`btoa(data)`",
-      "type": "method",
       "name": "btoa",
+      "type": "method",
       "meta": {
         "added": [
           "v16.0.0"
@@ -1216,15 +1277,19 @@
       "stabilityText": "Legacy. Use `buf.toString('base64')` instead.",
       "signatures": [
         {
-          "params": []
+          "params": [
+            {
+              "name": "data"
+            }
+          ]
         }
       ],
       "desc": "<p>Global alias for <a href=\"buffer.html#bufferbtoadata\"><code>buffer.btoa()</code></a>.</p>\n<p>An automated migration is available (<a href=\"https://github.com/nodejs/userland-migrations/tree/main/recipes/buffer-atob-btoa\">source</a>):</p>\n<pre><code class=\"language-bash\">npx codemod@latest @nodejs/buffer-atob-btoa\n</code></pre>"
     },
     {
       "textRaw": "`clearImmediate(immediateObject)`",
-      "type": "method",
       "name": "clearImmediate",
+      "type": "method",
       "meta": {
         "added": [
           "v0.9.1"
@@ -1233,15 +1298,19 @@
       },
       "signatures": [
         {
-          "params": []
+          "params": [
+            {
+              "name": "immediateObject"
+            }
+          ]
         }
       ],
       "desc": "<p><a href=\"timers.html#clearimmediateimmediate\"><code>clearImmediate</code></a> is described in the <a href=\"timers.html\">timers</a> section.</p>"
     },
     {
       "textRaw": "`clearInterval(intervalObject)`",
-      "type": "method",
       "name": "clearInterval",
+      "type": "method",
       "meta": {
         "added": [
           "v0.0.1"
@@ -1250,15 +1319,19 @@
       },
       "signatures": [
         {
-          "params": []
+          "params": [
+            {
+              "name": "intervalObject"
+            }
+          ]
         }
       ],
       "desc": "<p><a href=\"timers.html#clearintervaltimeout\"><code>clearInterval</code></a> is described in the <a href=\"timers.html\">timers</a> section.</p>"
     },
     {
       "textRaw": "`clearTimeout(timeoutObject)`",
-      "type": "method",
       "name": "clearTimeout",
+      "type": "method",
       "meta": {
         "added": [
           "v0.0.1"
@@ -1267,15 +1340,19 @@
       },
       "signatures": [
         {
-          "params": []
+          "params": [
+            {
+              "name": "timeoutObject"
+            }
+          ]
         }
       ],
       "desc": "<p><a href=\"timers.html#cleartimeouttimeout\"><code>clearTimeout</code></a> is described in the <a href=\"timers.html\">timers</a> section.</p>"
     },
     {
       "textRaw": "`queueMicrotask(callback)`",
-      "type": "method",
       "name": "queueMicrotask",
+      "type": "method",
       "meta": {
         "added": [
           "v11.0.0"
@@ -1298,8 +1375,8 @@
     },
     {
       "textRaw": "`require()`",
-      "type": "method",
       "name": "require",
+      "type": "method",
       "signatures": [
         {
           "params": []
@@ -1309,8 +1386,8 @@
     },
     {
       "textRaw": "`setImmediate(callback[, ...args])`",
-      "type": "method",
       "name": "setImmediate",
+      "type": "method",
       "meta": {
         "added": [
           "v0.9.1"
@@ -1319,15 +1396,23 @@
       },
       "signatures": [
         {
-          "params": []
+          "params": [
+            {
+              "name": "callback"
+            },
+            {
+              "name": "...args",
+              "optional": true
+            }
+          ]
         }
       ],
       "desc": "<p><a href=\"timers.html#setimmediatecallback-args\"><code>setImmediate</code></a> is described in the <a href=\"timers.html\">timers</a> section.</p>"
     },
     {
       "textRaw": "`setInterval(callback, delay[, ...args])`",
-      "type": "method",
       "name": "setInterval",
+      "type": "method",
       "meta": {
         "added": [
           "v0.0.1"
@@ -1336,15 +1421,26 @@
       },
       "signatures": [
         {
-          "params": []
+          "params": [
+            {
+              "name": "callback"
+            },
+            {
+              "name": "delay"
+            },
+            {
+              "name": "...args",
+              "optional": true
+            }
+          ]
         }
       ],
       "desc": "<p><a href=\"timers.html#setintervalcallback-delay-args\"><code>setInterval</code></a> is described in the <a href=\"timers.html\">timers</a> section.</p>"
     },
     {
       "textRaw": "`setTimeout(callback, delay[, ...args])`",
-      "type": "method",
       "name": "setTimeout",
+      "type": "method",
       "meta": {
         "added": [
           "v0.0.1"
@@ -1353,15 +1449,26 @@
       },
       "signatures": [
         {
-          "params": []
+          "params": [
+            {
+              "name": "callback"
+            },
+            {
+              "name": "delay"
+            },
+            {
+              "name": "...args",
+              "optional": true
+            }
+          ]
         }
       ],
       "desc": "<p><a href=\"timers.html#settimeoutcallback-delay-args\"><code>setTimeout</code></a> is described in the <a href=\"timers.html\">timers</a> section.</p>"
     },
     {
       "textRaw": "`structuredClone(value[, options])`",
-      "type": "method",
       "name": "structuredClone",
+      "type": "method",
       "meta": {
         "added": [
           "v17.0.0"
@@ -1370,7 +1477,15 @@
       },
       "signatures": [
         {
-          "params": []
+          "params": [
+            {
+              "name": "value"
+            },
+            {
+              "name": "options",
+              "optional": true
+            }
+          ]
         }
       ],
       "desc": "<p>The WHATWG <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone\"><code>structuredClone</code></a> method.</p>"
@@ -1389,33 +1504,34 @@
         {
           "textRaw": "`__dirname`",
           "name": "`__dirname`",
-          "desc": "<p>This variable may appear to be global but is not. See <a href=\"modules.html#__dirname\"><code>__dirname</code></a>.</p>",
           "type": "misc",
+          "desc": "<p>This variable may appear to be global but is not. See <a href=\"modules.html#__dirname\"><code>__dirname</code></a>.</p>",
           "displayName": "`__dirname`"
         },
         {
           "textRaw": "`__filename`",
           "name": "`__filename`",
-          "desc": "<p>This variable may appear to be global but is not. See <a href=\"modules.html#__filename\"><code>__filename</code></a>.</p>",
           "type": "misc",
+          "desc": "<p>This variable may appear to be global but is not. See <a href=\"modules.html#__filename\"><code>__filename</code></a>.</p>",
           "displayName": "`__filename`"
         },
         {
           "textRaw": "`console`",
           "name": "`console`",
+          "type": "misc",
           "meta": {
             "added": [
               "v0.1.100"
             ],
             "changes": []
           },
-          "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object\" class=\"type\">&lt;Object&gt;</a></li>\n</ul>\n<p>Used to print to stdout and stderr. See the <a href=\"console.html\"><code>console</code></a> section.</p>",
-          "type": "misc",
+          "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object\"><code>&#x3C;Object></code></a></li>\n</ul>\n<p>Used to print to stdout and stderr. See the <a href=\"console.html\"><code>console</code></a> section.</p>",
           "displayName": "`console`"
         },
         {
           "textRaw": "`crypto`",
           "name": "`crypto`",
+          "type": "misc",
           "meta": {
             "added": [
               "v17.6.0",
@@ -1435,19 +1551,32 @@
             ]
           },
           "desc": "<p>A browser-compatible implementation of the <a href=\"webcrypto.html\">Web Crypto API</a>.</p>",
-          "type": "misc",
           "displayName": "`crypto`"
+        },
+        {
+          "textRaw": "`ErrorEvent`",
+          "name": "`errorevent`",
+          "type": "misc",
+          "meta": {
+            "added": [
+              "v25.0.0"
+            ],
+            "changes": []
+          },
+          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/ErrorEvent\"><code>&#x3C;ErrorEvent></code></a>.</p>",
+          "displayName": "`ErrorEvent`"
         },
         {
           "textRaw": "`exports`",
           "name": "`exports`",
-          "desc": "<p>This variable may appear to be global but is not. See <a href=\"modules.html#exports\"><code>exports</code></a>.</p>",
           "type": "misc",
+          "desc": "<p>This variable may appear to be global but is not. See <a href=\"modules.html#exports\"><code>exports</code></a>.</p>",
           "displayName": "`exports`"
         },
         {
           "textRaw": "`fetch`",
           "name": "`fetch`",
+          "type": "misc",
           "meta": {
             "added": [
               "v17.5.0",
@@ -1473,24 +1602,24 @@
             {
               "textRaw": "Custom dispatcher",
               "name": "custom_dispatcher",
-              "desc": "<p>You can use a custom dispatcher to dispatch requests passing it in fetch's options object.\nThe dispatcher must be compatible with <code>undici</code>'s\n<a href=\"https://undici.nodejs.org/#/docs/api/Dispatcher.md\"><code>Dispatcher</code> class</a>.</p>\n<pre><code class=\"language-js\">fetch(url, { dispatcher: new MyAgent() });\n</code></pre>\n<p>It is possible to change the global dispatcher in Node.js by installing <code>undici</code> and using\nthe <code>setGlobalDispatcher()</code> method. Calling this method will affect both <code>undici</code> and\nNode.js.</p>\n<pre><code class=\"language-mjs\">import { setGlobalDispatcher } from 'undici';\nsetGlobalDispatcher(new MyAgent());\n</code></pre>",
               "type": "module",
+              "desc": "<p>You can use a custom dispatcher to dispatch requests passing it in fetch's options object.\nThe dispatcher must be compatible with <code>undici</code>'s\n<a href=\"https://undici.nodejs.org/api/Dispatcher\"><code>Dispatcher</code> class</a>.</p>\n<pre><code class=\"language-js\">fetch(url, { dispatcher: new MyAgent() });\n</code></pre>\n<p>It is possible to change the global dispatcher in Node.js by installing <code>undici</code> and using\nthe <code>setGlobalDispatcher()</code> method. Calling this method will affect both <code>undici</code> and\nNode.js.</p>\n<pre><code class=\"language-mjs\">import { setGlobalDispatcher } from 'undici';\nsetGlobalDispatcher(new MyAgent());\n</code></pre>",
               "displayName": "Custom dispatcher"
             },
             {
               "textRaw": "Related classes",
               "name": "related_classes",
-              "desc": "<p>The following globals are available to use with <code>fetch</code>:</p>\n<ul>\n<li><a href=\"#class-formdata\"><code>FormData</code></a></li>\n<li><a href=\"#class-headers\"><code>Headers</code></a></li>\n<li><a href=\"#class-request\"><code>Request</code></a></li>\n<li><a href=\"#class-response\"><code>Response</code></a></li>\n</ul>",
               "type": "module",
+              "desc": "<p>The following globals are available to use with <code>fetch</code>:</p>\n<ul>\n<li><a href=\"#class-formdata\"><code>FormData</code></a></li>\n<li><a href=\"#class-headers\"><code>Headers</code></a></li>\n<li><a href=\"#class-request\"><code>Request</code></a></li>\n<li><a href=\"#class-response\"><code>Response</code></a></li>\n</ul>",
               "displayName": "Related classes"
             }
           ],
-          "type": "misc",
           "displayName": "`fetch`"
         },
         {
           "textRaw": "`global`",
           "name": "`global`",
+          "type": "misc",
           "meta": {
             "added": [
               "v0.1.27"
@@ -1498,50 +1627,66 @@
             "changes": []
           },
           "stability": 3,
-          "stabilityText": "Legacy. Use [`globalThis`][] instead.",
-          "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object\" class=\"type\">&lt;Object&gt;</a> The global namespace object.</li>\n</ul>\n<p>In browsers, the top-level scope has traditionally been the global scope. This\nmeans that <code>var something</code> will define a new global variable, except within\nECMAScript modules. In Node.js, this is different. The top-level scope is not\nthe global scope; <code>var something</code> inside a Node.js module will be local to that\nmodule, regardless of whether it is a <a href=\"modules.html\">CommonJS module</a> or an\n<a href=\"esm.html\">ECMAScript module</a>.</p>",
-          "type": "misc",
+          "stabilityText": "Legacy. Use `globalThis` instead.",
+          "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object\"><code>&#x3C;Object></code></a> The global namespace object.</li>\n</ul>\n<p>In browsers, the top-level scope has traditionally been the global scope. This\nmeans that <code>var something</code> will define a new global variable, except within\nECMAScript modules. In Node.js, this is different. The top-level scope is not\nthe global scope; <code>var something</code> inside a Node.js module will be local to that\nmodule, regardless of whether it is a <a href=\"modules.html\">CommonJS module</a> or an\n<a href=\"esm.html\">ECMAScript module</a>.</p>",
           "displayName": "`global`"
         },
         {
           "textRaw": "`localStorage`",
           "name": "`localstorage`",
+          "type": "misc",
           "meta": {
             "added": [
               "v22.4.0"
             ],
-            "changes": []
+            "changes": [
+              {
+                "version": "v26.0.0",
+                "pr-url": "https://github.com/nodejs/node/pull/60351",
+                "description": "Accessing the `localStorage` global without providing `--localstorage-file` now throws a `DOMException`, for compliance with the Web Storage specification."
+              },
+              {
+                "version": "v25.0.0",
+                "pr-url": "https://github.com/nodejs/node/pull/57666",
+                "description": "When webstorage is enabled and `--localstorage-file` is not provided, accessing the `localStorage` global now returns an empty object."
+              },
+              {
+                "version": "v25.0.0",
+                "pr-url": "https://github.com/nodejs/node/pull/57666",
+                "description": "This API is no longer behind `--experimental-webstorage` runtime flag."
+              }
+            ]
           },
-          "stability": 1,
-          "stabilityText": ".2 - Release candidate. Enable this API with [`--experimental-webstorage`][].",
+          "stability": 1.2,
+          "stabilityText": "Release candidate. Disable this API with `--no-experimental-webstorage`.",
           "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage\"><code>localStorage</code></a>. Data is stored\nunencrypted in the file specified by the <a href=\"cli.html#--localstorage-filefile\"><code>--localstorage-file</code></a> CLI flag.\nThe maximum amount of data that can be stored is 10 MB.\nAny modification of this data outside of the Web Storage API is not supported.\n<code>localStorage</code> data is not stored per user or per request when used in the context\nof a server, it is shared across all users and requests.</p>",
-          "type": "misc",
           "displayName": "`localStorage`"
         },
         {
           "textRaw": "`module`",
           "name": "`module`",
-          "desc": "<p>This variable may appear to be global but is not. See <a href=\"modules.html#module\"><code>module</code></a>.</p>",
           "type": "misc",
+          "desc": "<p>This variable may appear to be global but is not. See <a href=\"modules.html#module\"><code>module</code></a>.</p>",
           "displayName": "`module`"
         },
         {
           "textRaw": "`navigator`",
           "name": "`navigator`",
+          "type": "misc",
           "meta": {
             "added": [
               "v21.0.0"
             ],
             "changes": []
           },
-          "stability": 1,
-          "stabilityText": ".1 - Active development. Disable this API with the [`--no-experimental-global-navigator`][] CLI flag.",
+          "stability": 1.1,
+          "stabilityText": "Active development. Disable this API with the `--no-experimental-global-navigator` CLI flag.",
           "desc": "<p>A partial implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Window/navigator\"><code>window.navigator</code></a>.</p>",
           "properties": [
             {
-              "textRaw": "`hardwareConcurrency` Type: {number}",
+              "textRaw": "Type: {number}",
+              "name": "hardwareConcurrency",
               "type": "number",
-              "name": "Type",
               "meta": {
                 "added": [
                   "v21.0.0"
@@ -1551,9 +1696,9 @@
               "desc": "<p>The <code>navigator.hardwareConcurrency</code> read-only property returns the number of\nlogical processors available to the current Node.js instance.</p>\n<pre><code class=\"language-js\">console.log(`This process is running on ${navigator.hardwareConcurrency} logical processors`);\n</code></pre>"
             },
             {
-              "textRaw": "`language` Type: {string}",
+              "textRaw": "Type: {string}",
+              "name": "language",
               "type": "string",
-              "name": "Type",
               "meta": {
                 "added": [
                   "v21.2.0"
@@ -1563,20 +1708,22 @@
               "desc": "<p>The <code>navigator.language</code> read-only property returns a string representing the\npreferred language of the Node.js instance. The language will be determined by\nthe ICU library used by Node.js at runtime based on the\ndefault language of the operating system.</p>\n<p>The value is representing the language version as defined in <a href=\"https://www.rfc-editor.org/rfc/rfc5646.txt\">RFC 5646</a>.</p>\n<p>The fallback value on builds without ICU is <code>'en-US'</code>.</p>\n<pre><code class=\"language-js\">console.log(`The preferred language of the Node.js instance has the tag '${navigator.language}'`);\n</code></pre>"
             },
             {
-              "textRaw": "`languages` Type: {string\\[]}",
-              "type": "string\\[]",
-              "name": "Type",
+              "textRaw": "Type: {string}[]",
+              "name": "languages",
+              "type": "string",
               "meta": {
                 "added": [
                   "v21.2.0"
                 ],
                 "changes": []
               },
-              "desc": "<p>The <code>navigator.languages</code> read-only property returns an array of strings\nrepresenting the preferred languages of the Node.js instance.\nBy default <code>navigator.languages</code> contains only the value of\n<code>navigator.language</code>, which will be determined by the ICU library used by\nNode.js at runtime based on the default language of the operating system.</p>\n<p>The fallback value on builds without ICU is <code>['en-US']</code>.</p>\n<pre><code class=\"language-js\">console.log(`The preferred languages are '${navigator.languages}'`);\n</code></pre>"
+              "desc": "<p>The <code>navigator.languages</code> read-only property returns an array of strings\nrepresenting the preferred languages of the Node.js instance.\nBy default <code>navigator.languages</code> contains only the value of\n<code>navigator.language</code>, which will be determined by the ICU library used by\nNode.js at runtime based on the default language of the operating system.</p>\n<p>The fallback value on builds without ICU is <code>['en-US']</code>.</p>\n<pre><code class=\"language-js\">console.log(`The preferred languages are '${navigator.languages}'`);\n</code></pre>",
+              "shortDesc": "[]"
             },
             {
               "textRaw": "`navigator.locks`",
               "name": "locks",
+              "type": "property",
               "meta": {
                 "added": [
                   "v24.5.0"
@@ -1588,9 +1735,9 @@
               "desc": "<p>The <code>navigator.locks</code> read-only property returns a <a href=\"worker_threads.html#class-lockmanager\"><code>LockManager</code></a> instance that\ncan be used to coordinate access to resources that may be shared across multiple\nthreads within the same process. This global implementation matches the semantics\nof the <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/LockManager\">browser <code>LockManager</code></a> API.</p>\n<pre><code class=\"language-mjs\">// Request an exclusive lock\nawait navigator.locks.request('my_resource', async (lock) => {\n  // The lock has been acquired.\n  console.log(`Lock acquired: ${lock.name}`);\n  // Lock is automatically released when the function returns\n});\n\n// Request a shared lock\nawait navigator.locks.request('shared_resource', { mode: 'shared' }, async (lock) => {\n  // Multiple shared locks can be held simultaneously\n  console.log(`Shared lock acquired: ${lock.name}`);\n});\n</code></pre>\n<pre><code class=\"language-cjs\">// Request an exclusive lock\nnavigator.locks.request('my_resource', async (lock) => {\n  // The lock has been acquired.\n  console.log(`Lock acquired: ${lock.name}`);\n  // Lock is automatically released when the function returns\n}).then(() => {\n  console.log('Lock released');\n});\n\n// Request a shared lock\nnavigator.locks.request('shared_resource', { mode: 'shared' }, async (lock) => {\n  // Multiple shared locks can be held simultaneously\n  console.log(`Shared lock acquired: ${lock.name}`);\n}).then(() => {\n  console.log('Shared lock released');\n});\n</code></pre>\n<p>See <a href=\"worker_threads.html#worker_threadslocks\"><code>worker_threads.locks</code></a> for detailed API documentation.</p>"
             },
             {
-              "textRaw": "`platform` Type: {string}",
+              "textRaw": "Type: {string}",
+              "name": "platform",
               "type": "string",
-              "name": "Type",
               "meta": {
                 "added": [
                   "v21.2.0"
@@ -1600,9 +1747,9 @@
               "desc": "<p>The <code>navigator.platform</code> read-only property returns a string identifying the\nplatform on which the Node.js instance is running.</p>\n<pre><code class=\"language-js\">console.log(`This process is running on ${navigator.platform}`);\n</code></pre>"
             },
             {
-              "textRaw": "`userAgent` Type: {string}",
+              "textRaw": "Type: {string}",
+              "name": "userAgent",
               "type": "string",
-              "name": "Type",
               "meta": {
                 "added": [
                   "v21.1.0"
@@ -1612,12 +1759,12 @@
               "desc": "<p>The <code>navigator.userAgent</code> read-only property returns user agent\nconsisting of the runtime name and major version number.</p>\n<pre><code class=\"language-js\">console.log(`The user-agent is ${navigator.userAgent}`); // Prints \"Node.js/21\"\n</code></pre>"
             }
           ],
-          "type": "misc",
           "displayName": "`navigator`"
         },
         {
           "textRaw": "`performance`",
           "name": "`performance`",
+          "type": "misc",
           "meta": {
             "added": [
               "v16.0.0"
@@ -1625,25 +1772,25 @@
             "changes": []
           },
           "desc": "<p>The <a href=\"perf_hooks.html#perf_hooksperformance\"><code>perf_hooks.performance</code></a> object.</p>",
-          "type": "misc",
           "displayName": "`performance`"
         },
         {
           "textRaw": "`process`",
           "name": "`process`",
+          "type": "misc",
           "meta": {
             "added": [
               "v0.1.7"
             ],
             "changes": []
           },
-          "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object\" class=\"type\">&lt;Object&gt;</a></li>\n</ul>\n<p>The process object. See the <a href=\"process.html#process\"><code>process</code> object</a> section.</p>",
-          "type": "misc",
+          "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object\"><code>&#x3C;Object></code></a></li>\n</ul>\n<p>The process object. See the <a href=\"process.html#process\"><code>process</code> object</a> section.</p>",
           "displayName": "`process`"
         },
         {
           "textRaw": "`sessionStorage`",
           "name": "`sessionstorage`",
+          "type": "misc",
           "meta": {
             "added": [
               "v22.4.0"
@@ -1656,18 +1803,17 @@
               }
             ]
           },
-          "stability": 1,
-          "stabilityText": ".2 - Release candidate. Enable this API with [`--experimental-webstorage`][].",
+          "stability": 1.2,
+          "stabilityText": "Release candidate. Disable this API with `--no-experimental-webstorage`.",
           "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage\"><code>sessionStorage</code></a>. Data is stored in\nmemory, with a storage quota of 10 MB. <code>sessionStorage</code> data persists only within\nthe currently running process, and is not shared between workers.</p>",
-          "type": "misc",
           "displayName": "`sessionStorage`"
         }
       ],
       "classes": [
         {
           "textRaw": "Class: `AbortController`",
-          "type": "class",
           "name": "AbortController",
+          "type": "class",
           "meta": {
             "added": [
               "v15.0.0",
@@ -1681,12 +1827,12 @@
               }
             ]
           },
-          "desc": "<p>A utility class used to signal cancelation in selected <code>Promise</code>-based APIs.\nThe API is based on the Web API <a href=\"globals.html#class-abortcontroller\" class=\"type\">&lt;AbortController&gt;</a>.</p>\n<pre><code class=\"language-js\">const ac = new AbortController();\n\nac.signal.addEventListener('abort', () => console.log('Aborted!'),\n                           { once: true });\n\nac.abort();\n\nconsole.log(ac.signal.aborted);  // Prints true\n</code></pre>",
+          "desc": "<p>A utility class used to signal cancelation in selected <code>Promise</code>-based APIs.\nThe API is based on the Web API <a href=\"globals.html#class-abortcontroller\"><code>&#x3C;AbortController></code></a>.</p>\n<pre><code class=\"language-js\">const ac = new AbortController();\n\nac.signal.addEventListener('abort', () => console.log('Aborted!'),\n                           { once: true });\n\nac.abort();\n\nconsole.log(ac.signal.aborted);  // Prints true\n</code></pre>",
           "methods": [
             {
               "textRaw": "`abortController.abort([reason])`",
-              "type": "method",
               "name": "abort",
+              "type": "method",
               "meta": {
                 "added": [
                   "v15.0.0",
@@ -1710,7 +1856,8 @@
                       "textRaw": "`reason` {any} An optional reason, retrievable on the `AbortSignal`'s `reason` property.",
                       "name": "reason",
                       "type": "any",
-                      "desc": "An optional reason, retrievable on the `AbortSignal`'s `reason` property."
+                      "desc": "An optional reason, retrievable on the `AbortSignal`'s `reason` property.",
+                      "optional": true
                     }
                   ]
                 }
@@ -1720,9 +1867,9 @@
           ],
           "properties": [
             {
-              "textRaw": "`signal` Type: {AbortSignal}",
+              "textRaw": "Type: {AbortSignal}",
+              "name": "signal",
               "type": "AbortSignal",
-              "name": "Type",
               "meta": {
                 "added": [
                   "v15.0.0",
@@ -1735,8 +1882,8 @@
         },
         {
           "textRaw": "Class: `AbortSignal`",
-          "type": "class",
           "name": "AbortSignal",
+          "type": "class",
           "meta": {
             "added": [
               "v15.0.0",
@@ -1744,12 +1891,12 @@
             ],
             "changes": []
           },
-          "desc": "<ul>\n<li>Extends: <a href=\"events.html#class-eventtarget\" class=\"type\">&lt;EventTarget&gt;</a></li>\n</ul>\n<p>The <code>AbortSignal</code> is used to notify observers when the\n<code>abortController.abort()</code> method is called.</p>",
+          "desc": "<ul>\n<li>Extends: <a href=\"events.html#class-eventtarget\"><code>&#x3C;EventTarget></code></a></li>\n</ul>\n<p>The <code>AbortSignal</code> is used to notify observers when the\n<code>abortController.abort()</code> method is called.</p>",
           "classMethods": [
             {
               "textRaw": "Static method: `AbortSignal.abort([reason])`",
-              "type": "classMethod",
               "name": "abort",
+              "type": "classMethod",
               "meta": {
                 "added": [
                   "v15.12.0",
@@ -1768,26 +1915,27 @@
               },
               "signatures": [
                 {
-                  "return": {
-                    "textRaw": "Returns: {AbortSignal}",
-                    "name": "return",
-                    "type": "AbortSignal"
-                  },
                   "params": [
                     {
                       "textRaw": "`reason` {any}",
                       "name": "reason",
-                      "type": "any"
+                      "type": "any",
+                      "optional": true
                     }
-                  ]
+                  ],
+                  "return": {
+                    "textRaw": "Returns: {AbortSignal}",
+                    "name": "return",
+                    "type": "AbortSignal"
+                  }
                 }
               ],
               "desc": "<p>Returns a new already aborted <code>AbortSignal</code>.</p>"
             },
             {
               "textRaw": "Static method: `AbortSignal.timeout(delay)`",
-              "type": "classMethod",
               "name": "timeout",
+              "type": "classMethod",
               "meta": {
                 "added": [
                   "v17.3.0",
@@ -1811,8 +1959,8 @@
             },
             {
               "textRaw": "Static method: `AbortSignal.any(signals)`",
-              "type": "classMethod",
               "name": "any",
+              "type": "classMethod",
               "meta": {
                 "added": [
                   "v20.3.0",
@@ -1824,10 +1972,10 @@
                 {
                   "params": [
                     {
-                      "textRaw": "`signals` {AbortSignal\\[]} The `AbortSignal`s of which to compose a new `AbortSignal`.",
+                      "textRaw": "`signals` {Iterable} An iterable of {AbortSignal}s from which to compose a new {AbortSignal}.",
                       "name": "signals",
-                      "type": "AbortSignal\\[]",
-                      "desc": "The `AbortSignal`s of which to compose a new `AbortSignal`."
+                      "type": "Iterable",
+                      "desc": "An iterable of {AbortSignal}s from which to compose a new {AbortSignal}."
                     }
                   ]
                 }
@@ -1838,8 +1986,8 @@
           "events": [
             {
               "textRaw": "Event: `'abort'`",
-              "type": "event",
               "name": "abort",
+              "type": "event",
               "meta": {
                 "added": [
                   "v15.0.0",
@@ -1853,9 +2001,9 @@
           ],
           "properties": [
             {
-              "textRaw": "`aborted` Type: {boolean}",
+              "textRaw": "Type: {boolean}",
+              "name": "aborted",
               "type": "boolean",
-              "name": "Type",
               "meta": {
                 "added": [
                   "v15.0.0",
@@ -1866,9 +2014,9 @@
               "desc": "<p>True after the <code>AbortController</code> has been aborted.</p>"
             },
             {
-              "textRaw": "`onabort` Type: {Function}",
+              "textRaw": "Type: {Function}",
+              "name": "onabort",
               "type": "Function",
-              "name": "Type",
               "meta": {
                 "added": [
                   "v15.0.0",
@@ -1879,9 +2027,9 @@
               "desc": "<p>An optional callback function that may be set by user code to be notified\nwhen the <code>abortController.abort()</code> function has been called.</p>"
             },
             {
-              "textRaw": "`reason` Type: {any}",
+              "textRaw": "Type: {any}",
+              "name": "reason",
               "type": "any",
-              "name": "Type",
               "meta": {
                 "added": [
                   "v17.2.0",
@@ -1895,8 +2043,8 @@
           "methods": [
             {
               "textRaw": "`abortSignal.throwIfAborted()`",
-              "type": "method",
               "name": "throwIfAborted",
+              "type": "method",
               "meta": {
                 "added": [
                   "v17.3.0",
@@ -1915,44 +2063,44 @@
         },
         {
           "textRaw": "Class: `Blob`",
-          "type": "class",
           "name": "Blob",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
             ],
             "changes": []
           },
-          "desc": "<p>See <a href=\"buffer.html#class-blob\" class=\"type\">&lt;Blob&gt;</a>.</p>"
+          "desc": "<p>See <a href=\"buffer.html#class-blob\"><code>&#x3C;Blob></code></a>.</p>"
         },
         {
           "textRaw": "Class: `BroadcastChannel`",
-          "type": "class",
           "name": "BroadcastChannel",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
             ],
             "changes": []
           },
-          "desc": "<p>See <a href=\"worker_threads.html#class-broadcastchannel-extends-eventtarget\" class=\"type\">&lt;BroadcastChannel&gt;</a>.</p>"
+          "desc": "<p>See <a href=\"worker_threads.html#class-broadcastchannel-extends-eventtarget\"><code>&#x3C;BroadcastChannel></code></a>.</p>"
         },
         {
           "textRaw": "Class: `Buffer`",
-          "type": "class",
           "name": "Buffer",
+          "type": "class",
           "meta": {
             "added": [
               "v0.1.103"
             ],
             "changes": []
           },
-          "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function\" class=\"type\">&lt;Function&gt;</a></li>\n</ul>\n<p>Used to handle binary data. See the <a href=\"buffer.html\">buffer section</a>.</p>"
+          "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Function\"><code>&#x3C;Function></code></a></li>\n</ul>\n<p>Used to handle binary data. See the <a href=\"buffer.html\">buffer section</a>.</p>"
         },
         {
           "textRaw": "Class: `ByteLengthQueuingStrategy`",
-          "type": "class",
           "name": "ByteLengthQueuingStrategy",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -1972,27 +2120,30 @@
         },
         {
           "textRaw": "Class: `CloseEvent`",
-          "type": "class",
           "name": "CloseEvent",
+          "type": "class",
           "meta": {
             "added": [
               "v23.0.0"
             ],
             "changes": []
           },
-          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/CloseEvent\" class=\"type\">&lt;CloseEvent&gt;</a>. Disable this API\nwith the <a href=\"cli.html#--no-experimental-websocket\"><code>--no-experimental-websocket</code></a> CLI flag.</p>"
+          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/CloseEvent\"><code>&#x3C;CloseEvent></code></a>. Disable this API\nwith the <a href=\"cli.html#--no-experimental-websocket\"><code>--no-experimental-websocket</code></a> CLI flag.</p>"
         },
         {
           "textRaw": "Class: `CompressionStream`",
-          "type": "class",
           "name": "CompressionStream",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
             ],
             "changes": [
               {
-                "version": "v24.7.0",
+                "version": [
+                  "v24.7.0",
+                  "v22.20.0"
+                ],
                 "pr-url": "https://github.com/nodejs/node/pull/59464",
                 "description": "format now accepts `brotli` value."
               },
@@ -2010,8 +2161,8 @@
         },
         {
           "textRaw": "Class: `CountQueuingStrategy`",
-          "type": "class",
           "name": "CountQueuingStrategy",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2031,8 +2182,8 @@
         },
         {
           "textRaw": "Class: `Crypto`",
-          "type": "class",
           "name": "Crypto",
+          "type": "class",
           "meta": {
             "added": [
               "v17.6.0",
@@ -2051,12 +2202,12 @@
               }
             ]
           },
-          "desc": "<p>A browser-compatible implementation of <a href=\"webcrypto.html#class-crypto\" class=\"type\">&lt;Crypto&gt;</a>. This global is available\nonly if the Node.js binary was compiled with including support for the\n<code>node:crypto</code> module.</p>"
+          "desc": "<p>A browser-compatible implementation of <a href=\"webcrypto.html#class-crypto\"><code>&#x3C;Crypto></code></a>. This global is available\nonly if the Node.js binary was compiled with including support for the <code>node:crypto</code> module.</p>"
         },
         {
           "textRaw": "Class: `CryptoKey`",
-          "type": "class",
           "name": "CryptoKey",
+          "type": "class",
           "meta": {
             "added": [
               "v17.6.0",
@@ -2075,12 +2226,12 @@
               }
             ]
           },
-          "desc": "<p>A browser-compatible implementation of <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a>. This global is available\nonly if the Node.js binary was compiled with including support for the\n<code>node:crypto</code> module.</p>"
+          "desc": "<p>A browser-compatible implementation of <a href=\"webcrypto.html#class-cryptokey\"><code>&#x3C;CryptoKey></code></a>. This global is available\nonly if the Node.js binary was compiled with including support for the <code>node:crypto</code> module.</p>"
         },
         {
           "textRaw": "Class: `CustomEvent`",
-          "type": "class",
           "name": "CustomEvent",
+          "type": "class",
           "meta": {
             "added": [
               "v18.7.0",
@@ -2107,19 +2258,22 @@
               }
             ]
           },
-          "desc": "<p>A browser-compatible implementation of <a href=\"events.html#class-customevent\" class=\"type\">&lt;CustomEvent&gt;</a>.</p>"
+          "desc": "<p>A browser-compatible implementation of <a href=\"events.html#class-customevent\"><code>&#x3C;CustomEvent></code></a>.</p>"
         },
         {
           "textRaw": "Class: `DecompressionStream`",
-          "type": "class",
           "name": "DecompressionStream",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
             ],
             "changes": [
               {
-                "version": "v24.7.0",
+                "version": [
+                  "v24.7.0",
+                  "v22.20.0"
+                ],
                 "pr-url": "https://github.com/nodejs/node/pull/59464",
                 "description": "format now accepts `brotli` value."
               },
@@ -2137,20 +2291,20 @@
         },
         {
           "textRaw": "Class: `DOMException`",
-          "type": "class",
           "name": "DOMException",
+          "type": "class",
           "meta": {
             "added": [
               "v17.0.0"
             ],
             "changes": []
           },
-          "desc": "<p>The WHATWG <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/DOMException\" class=\"type\">&lt;DOMException&gt;</a> class.</p>"
+          "desc": "<p>The WHATWG <a href=\"https://developer.mozilla.org/docs/Web/API/DOMException\"><code>&#x3C;DOMException></code></a> class.</p>"
         },
         {
           "textRaw": "Class: `Event`",
-          "type": "class",
           "name": "Event",
+          "type": "class",
           "meta": {
             "added": [
               "v15.0.0"
@@ -2167,8 +2321,8 @@
         },
         {
           "textRaw": "Class: `EventSource`",
-          "type": "class",
           "name": "EventSource",
+          "type": "class",
           "meta": {
             "added": [
               "v22.3.0",
@@ -2177,13 +2331,13 @@
             "changes": []
           },
           "stability": 1,
-          "stabilityText": "Experimental. Enable this API with the [`--experimental-eventsource`][] CLI flag.",
-          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/EventSource\" class=\"type\">&lt;EventSource&gt;</a>.</p>"
+          "stabilityText": "Experimental. Enable this API with the `--experimental-eventsource` CLI flag.",
+          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/EventSource\"><code>&#x3C;EventSource></code></a>.</p>"
         },
         {
           "textRaw": "Class: `EventTarget`",
-          "type": "class",
           "name": "EventTarget",
+          "type": "class",
           "meta": {
             "added": [
               "v15.0.0"
@@ -2200,20 +2354,20 @@
         },
         {
           "textRaw": "Class: `File`",
-          "type": "class",
           "name": "File",
+          "type": "class",
           "meta": {
             "added": [
               "v20.0.0"
             ],
             "changes": []
           },
-          "desc": "<p>See <a href=\"buffer.html#class-file\" class=\"type\">&lt;File&gt;</a>.</p>"
+          "desc": "<p>See <a href=\"buffer.html#class-file\"><code>&#x3C;File></code></a>.</p>"
         },
         {
           "textRaw": "Class: `FormData`",
-          "type": "class",
           "name": "FormData",
+          "type": "class",
           "meta": {
             "added": [
               "v17.6.0",
@@ -2234,12 +2388,12 @@
               }
             ]
           },
-          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/FormData\" class=\"type\">&lt;FormData&gt;</a>.</p>"
+          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/FormData\"><code>&#x3C;FormData></code></a>.</p>"
         },
         {
           "textRaw": "Class: `Headers`",
-          "type": "class",
           "name": "Headers",
+          "type": "class",
           "meta": {
             "added": [
               "v17.5.0",
@@ -2260,12 +2414,12 @@
               }
             ]
           },
-          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Headers\" class=\"type\">&lt;Headers&gt;</a>.</p>"
+          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/Headers\"><code>&#x3C;Headers></code></a>.</p>"
         },
         {
           "textRaw": "Class: `MessageChannel`",
-          "type": "class",
           "name": "MessageChannel",
+          "type": "class",
           "meta": {
             "added": [
               "v15.0.0"
@@ -2276,20 +2430,20 @@
         },
         {
           "textRaw": "Class: `MessageEvent`",
-          "type": "class",
           "name": "MessageEvent",
+          "type": "class",
           "meta": {
             "added": [
               "v15.0.0"
             ],
             "changes": []
           },
-          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/MessageEvent\" class=\"type\">&lt;MessageEvent&gt;</a>.</p>"
+          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/MessageEvent\"><code>&#x3C;MessageEvent></code></a>.</p>"
         },
         {
           "textRaw": "Class: `MessagePort`",
-          "type": "class",
           "name": "MessagePort",
+          "type": "class",
           "meta": {
             "added": [
               "v15.0.0"
@@ -2300,22 +2454,22 @@
         },
         {
           "textRaw": "Class: `Navigator`",
-          "type": "class",
           "name": "Navigator",
+          "type": "class",
           "meta": {
             "added": [
               "v21.0.0"
             ],
             "changes": []
           },
-          "stability": 1,
-          "stabilityText": ".1 - Active development. Disable this API with the [`--no-experimental-global-navigator`][] CLI flag.",
+          "stability": 1.1,
+          "stabilityText": "Active development. Disable this API with the `--no-experimental-global-navigator` CLI flag.",
           "desc": "<p>A partial implementation of the <a href=\"https://html.spec.whatwg.org/multipage/system-state.html#the-navigator-object\">Navigator API</a>.</p>"
         },
         {
           "textRaw": "Class: `PerformanceEntry`",
-          "type": "class",
           "name": "PerformanceEntry",
+          "type": "class",
           "meta": {
             "added": [
               "v19.0.0"
@@ -2326,8 +2480,8 @@
         },
         {
           "textRaw": "Class: `PerformanceMark`",
-          "type": "class",
           "name": "PerformanceMark",
+          "type": "class",
           "meta": {
             "added": [
               "v19.0.0"
@@ -2338,8 +2492,8 @@
         },
         {
           "textRaw": "Class: `PerformanceMeasure`",
-          "type": "class",
           "name": "PerformanceMeasure",
+          "type": "class",
           "meta": {
             "added": [
               "v19.0.0"
@@ -2350,8 +2504,8 @@
         },
         {
           "textRaw": "Class: `PerformanceObserver`",
-          "type": "class",
           "name": "PerformanceObserver",
+          "type": "class",
           "meta": {
             "added": [
               "v19.0.0"
@@ -2362,8 +2516,8 @@
         },
         {
           "textRaw": "Class: `PerformanceObserverEntryList`",
-          "type": "class",
           "name": "PerformanceObserverEntryList",
+          "type": "class",
           "meta": {
             "added": [
               "v19.0.0"
@@ -2374,8 +2528,8 @@
         },
         {
           "textRaw": "Class: `PerformanceResourceTiming`",
-          "type": "class",
           "name": "PerformanceResourceTiming",
+          "type": "class",
           "meta": {
             "added": [
               "v19.0.0"
@@ -2385,9 +2539,21 @@
           "desc": "<p>The <code>PerformanceResourceTiming</code> class. See <a href=\"perf_hooks.html#class-performanceresourcetiming\"><code>PerformanceResourceTiming</code></a> for\nmore details.</p>"
         },
         {
-          "textRaw": "Class: `ReadableByteStreamController`",
+          "textRaw": "Class: `QuotaExceededError`",
+          "name": "QuotaExceededError",
           "type": "class",
+          "meta": {
+            "added": [
+              "v26.0.0"
+            ],
+            "changes": []
+          },
+          "desc": "<p>The WHATWG <a href=\"https://developer.mozilla.org/docs/Web/API/QuotaExceededError\"><code>&#x3C;QuotaExceededError></code></a> class. Extends <a href=\"https://developer.mozilla.org/docs/Web/API/DOMException\"><code>&#x3C;DOMException></code></a>.</p>"
+        },
+        {
+          "textRaw": "Class: `ReadableByteStreamController`",
           "name": "ReadableByteStreamController",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2407,8 +2573,8 @@
         },
         {
           "textRaw": "Class: `ReadableStream`",
-          "type": "class",
           "name": "ReadableStream",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2428,8 +2594,8 @@
         },
         {
           "textRaw": "Class: `ReadableStreamBYOBReader`",
-          "type": "class",
           "name": "ReadableStreamBYOBReader",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2449,8 +2615,8 @@
         },
         {
           "textRaw": "Class: `ReadableStreamBYOBRequest`",
-          "type": "class",
           "name": "ReadableStreamBYOBRequest",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2470,8 +2636,8 @@
         },
         {
           "textRaw": "Class: `ReadableStreamDefaultController`",
-          "type": "class",
           "name": "ReadableStreamDefaultController",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2491,8 +2657,8 @@
         },
         {
           "textRaw": "Class: `ReadableStreamDefaultReader`",
-          "type": "class",
           "name": "ReadableStreamDefaultReader",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2512,8 +2678,8 @@
         },
         {
           "textRaw": "Class: `Request`",
-          "type": "class",
           "name": "Request",
+          "type": "class",
           "meta": {
             "added": [
               "v17.5.0",
@@ -2534,12 +2700,12 @@
               }
             ]
           },
-          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Request\" class=\"type\">&lt;Request&gt;</a>.</p>"
+          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/Request\"><code>&#x3C;Request></code></a>.</p>"
         },
         {
           "textRaw": "Class: `Response`",
-          "type": "class",
           "name": "Response",
+          "type": "class",
           "meta": {
             "added": [
               "v17.5.0",
@@ -2560,26 +2726,26 @@
               }
             ]
           },
-          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Response\" class=\"type\">&lt;Response&gt;</a>.</p>"
+          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/Response\"><code>&#x3C;Response></code></a>.</p>"
         },
         {
           "textRaw": "Class: `Storage`",
-          "type": "class",
           "name": "Storage",
+          "type": "class",
           "meta": {
             "added": [
               "v22.4.0"
             ],
             "changes": []
           },
-          "stability": 1,
-          "stabilityText": ".2 - Release candidate. Enable this API with [`--experimental-webstorage`][].",
-          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Storage\" class=\"type\">&lt;Storage&gt;</a>.</p>"
+          "stability": 1.2,
+          "stabilityText": "Release candidate. Disable this API with `--no-experimental-webstorage`.",
+          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/Storage\"><code>&#x3C;Storage></code></a>.</p>"
         },
         {
           "textRaw": "Class: `SubtleCrypto`",
-          "type": "class",
           "name": "SubtleCrypto",
+          "type": "class",
           "meta": {
             "added": [
               "v17.6.0",
@@ -2593,12 +2759,12 @@
               }
             ]
           },
-          "desc": "<p>A browser-compatible implementation of <a href=\"webcrypto.html#class-subtlecrypto\" class=\"type\">&lt;SubtleCrypto&gt;</a>. This global is available\nonly if the Node.js binary was compiled with including support for the\n<code>node:crypto</code> module.</p>"
+          "desc": "<p>A browser-compatible implementation of <a href=\"webcrypto.html#class-subtlecrypto\"><code>&#x3C;SubtleCrypto></code></a>. This global is available\nonly if the Node.js binary was compiled with including support for the <code>node:crypto</code> module.</p>"
         },
         {
           "textRaw": "Class: `TextDecoder`",
-          "type": "class",
           "name": "TextDecoder",
+          "type": "class",
           "meta": {
             "added": [
               "v11.0.0"
@@ -2609,8 +2775,8 @@
         },
         {
           "textRaw": "Class: `TextDecoderStream`",
-          "type": "class",
           "name": "TextDecoderStream",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2630,8 +2796,8 @@
         },
         {
           "textRaw": "Class: `TextEncoder`",
-          "type": "class",
           "name": "TextEncoder",
+          "type": "class",
           "meta": {
             "added": [
               "v11.0.0"
@@ -2642,8 +2808,8 @@
         },
         {
           "textRaw": "Class: `TextEncoderStream`",
-          "type": "class",
           "name": "TextEncoderStream",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2663,8 +2829,8 @@
         },
         {
           "textRaw": "Class: `TransformStream`",
-          "type": "class",
           "name": "TransformStream",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2684,8 +2850,8 @@
         },
         {
           "textRaw": "Class: `TransformStreamDefaultController`",
-          "type": "class",
           "name": "TransformStreamDefaultController",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2705,8 +2871,8 @@
         },
         {
           "textRaw": "Class: `URL`",
-          "type": "class",
           "name": "URL",
+          "type": "class",
           "meta": {
             "added": [
               "v10.0.0"
@@ -2717,8 +2883,8 @@
         },
         {
           "textRaw": "Class: `URLPattern`",
-          "type": "class",
           "name": "URLPattern",
+          "type": "class",
           "meta": {
             "added": [
               "v24.0.0"
@@ -2731,8 +2897,8 @@
         },
         {
           "textRaw": "Class: `URLSearchParams`",
-          "type": "class",
           "name": "URLSearchParams",
+          "type": "class",
           "meta": {
             "added": [
               "v10.0.0"
@@ -2743,20 +2909,20 @@
         },
         {
           "textRaw": "Class: `WebAssembly`",
-          "type": "class",
           "name": "WebAssembly",
+          "type": "class",
           "meta": {
             "added": [
               "v8.0.0"
             ],
             "changes": []
           },
-          "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object\" class=\"type\">&lt;Object&gt;</a></li>\n</ul>\n<p>The object that acts as the namespace for all W3C\n<a href=\"https://webassembly.org\">WebAssembly</a> related functionality. See the\n<a href=\"https://developer.mozilla.org/en-US/docs/WebAssembly\">Mozilla Developer Network</a> for usage and compatibility.</p>"
+          "desc": "<ul>\n<li>Type: <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object\"><code>&#x3C;Object></code></a></li>\n</ul>\n<p>The object that acts as the namespace for all W3C\n<a href=\"https://webassembly.org\">WebAssembly</a> related functionality. See the\n<a href=\"https://developer.mozilla.org/en-US/docs/WebAssembly\">Mozilla Developer Network</a> for usage and compatibility.</p>"
         },
         {
           "textRaw": "Class: `WebSocket`",
-          "type": "class",
           "name": "WebSocket",
+          "type": "class",
           "meta": {
             "added": [
               "v21.0.0",
@@ -2775,12 +2941,49 @@
               }
             ]
           },
-          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/WebSocket\" class=\"type\">&lt;WebSocket&gt;</a>. Disable this API\nwith the <a href=\"cli.html#--no-experimental-websocket\"><code>--no-experimental-websocket</code></a> CLI flag.</p>"
+          "desc": "<p>A browser-compatible implementation of <a href=\"https://developer.mozilla.org/docs/Web/API/WebSocket\"><code>&#x3C;WebSocket></code></a>. Disable this API\nwith the <a href=\"cli.html#--no-experimental-websocket\"><code>--no-experimental-websocket</code></a> CLI flag.</p>"
+        },
+        {
+          "textRaw": "Class: `Worker`",
+          "name": "Worker",
+          "type": "class",
+          "meta": {
+            "added": [
+              "v26.9.0"
+            ],
+            "changes": []
+          },
+          "stability": 1,
+          "stabilityText": "Experimental. Enable this API with the `--experimental-web-worker` CLI flag.",
+          "desc": "<p>A mostly browser-compatible implementation of Web Workers of the <a href=\"https://html.spec.whatwg.org/multipage/workers.html\">HTML Standard</a>,\nimplemented on top of <a href=\"worker_threads.html\"><code>node:worker_threads</code></a>. Threads created with it\nare given the <a href=\"https://developer.mozilla.org/docs/Web/API/DedicatedWorkerGlobalScope\"><code>&#x3C;DedicatedWorkerGlobalScope></code></a> API (<code>self</code>,\n<code>name</code>, <code>location</code>, <code>navigator</code>, <code>postMessage()</code>, <code>close()</code>, and\n<code>importScripts()</code>), in addition to the usual Node.js globals, such as <code>process</code>.</p>\n<pre><code class=\"language-js\">// worker.js\naddEventListener('message', (event) => {\n  postMessage(`${event.data} from ${name}!`);\n});\n</code></pre>\n<pre><code class=\"language-js\">// main.js\nconst worker = new Worker('./worker.js', { name: 'greeter' });\n\nworker.addEventListener('message', (event) => {\n  console.log(event.data); // Prints: Hello from greeter!\n  worker.terminate();\n});\n\nworker.postMessage('Hello');\n</code></pre>\n<p>Because their lifetime and sharing model depend on origins and\nbrowsing contexts, Node.js does not currently implement <code>SharedWorker</code>.</p>",
+          "modules": [
+            {
+              "textRaw": "Loading worker scripts",
+              "name": "loading_worker_scripts",
+              "type": "module",
+              "desc": "<p>Worker scripts are read synchronously from the local file system or from\nmemory rather than fetched over the network, which changes which URLs are\naccepted and how failures are reported:</p>\n<ul>\n<li><code>new Worker()</code> and <code>importScripts()</code> accept only <code>file:</code>, <code>data:</code>, and\n<code>blob:</code> URLs. Any other scheme makes <code>new Worker()</code> throw a\n<code>NotSupportedError</code> and <code>importScripts()</code> throw a <code>NetworkError</code>.</li>\n<li>A script that cannot be read makes <code>importScripts()</code> throw a <code>NetworkError</code>;\nfor <code>new Worker()</code> it fires an <code>error</code> event at the <code>Worker</code> object.</li>\n<li>Redirects, the <code>nosniff</code> check, and HTTP MIME type validation do not apply.\nMIME types are validated only for <code>data:</code> and <code>blob:</code> URLs. The\n<code>credentials</code> option is validated for API compatibility but has no effect,\nsince no network request is made.</li>\n<li>On the main thread, relative script URLs are resolved against the current\nworking directory, because there is no document base URL. Within a worker\nthey are resolved against the worker's own URL (as is done in the spec).</li>\n<li>For <code>blob:</code> URLs, the script must be held in memory, so blobs backed by a file,\nsuch as those returned by <a href=\"fs.html#fsopenasblobpath-options\"><code>fs.openAsBlob()</code></a>, cannot be used.</li>\n</ul>\n<p><a href=\"typescript.html#type-stripping\">Type stripping</a> only applies to module workers loaded from\n<code>file:</code> URLs. The <code>type</code> option, not the file extension, decides how an entry is\nrun, so a <code>.cts</code> entry is still evaluated as an ES module.</p>\n<p>Package resolution within a Web Worker, including the entry point, its\ndependencies, <code>import()</code>, <code>require()</code>, and <code>import.meta.resolve()</code>, applies\nthe <code>\"worker\"</code> <a href=\"packages.html#conditional-exports\">package condition</a> in addition to the usual conditions.\nThreads created through <a href=\"worker_threads.html\"><code>node:worker_threads</code></a> from within a Web Worker do\nnot apply it.</p>",
+              "displayName": "Loading worker scripts"
+            },
+            {
+              "textRaw": "Differences from the HTML Standard",
+              "name": "differences_from_the_html_standard",
+              "type": "module",
+              "desc": "<p>Besides script loading, mentioned above:</p>\n<ul>\n<li>Node.js has no origin model, so same-origin and cross-origin distinctions do\nnot exist and <code>location.origin</code> is <code>'null'</code> for every supported scheme.</li>\n<li><code>close()</code> terminates the worker immediately instead of following the\nspecification's \"closing flag\" algorithm, so code remaining in the current\ntask after <code>close()</code> is not executed.</li>\n<li>The worker global is the normal Node.js global object with\n<code>DedicatedWorkerGlobalScope</code> inserted into its prototype chain, rather than\na fresh global created from the interface. Node.js globals such as\n<code>process</code>, <code>Buffer</code>, and <code>require()</code> remain available to worker scripts.</li>\n<li><code>ErrorEvent</code>s dispatched at <code>Worker</code> instances include <code>message</code> and\n<code>error</code>, but <code>filename</code>, <code>lineno</code>, and <code>colno</code> are always <code>''</code>, <code>0</code>, and\n<code>0</code>. An uncaught exception terminates the worker thread, and an unhandled\n<code>error</code> event is not propagated further: it neither reaches the parent's\nglobal scope nor affects the exit code of the process.</li>\n<li>The following <a href=\"https://developer.mozilla.org/docs/Web/API/WorkerGlobalScope\"><code>&#x3C;WorkerGlobalScope></code></a> events are never dispatched, although\ntheir handler properties exist: <code>languagechange</code>, <code>online</code>, and <code>offline</code>,\nsince these concepts do not exist in Node.js; <code>rejectionhandled</code> and\n<code>unhandledrejection</code>, since Node.js exposes the equivalent does not\nimplement the <code>PromiseRejectionEvent</code> interface or the per-rejection\n<code>preventDefault()</code> behavior required by the HTML Standard.</li>\n<li>Module workers loaded from <code>file:</code> URLs support <a href=\"typescript.html#type-stripping\">type stripping</a>.</li>\n</ul>",
+              "displayName": "Differences from the HTML Standard"
+            },
+            {
+              "textRaw": "Web Workers and `node:worker_threads`",
+              "name": "web_workers_and_`node:worker_threads`",
+              "type": "module",
+              "desc": "<p>Every Web Worker is backed by a <a href=\"worker_threads.html\"><code>node:worker_threads</code></a> <a href=\"worker_threads.html#class-worker\"><code>&#x3C;Worker></code></a>, so the\ntwo APIs share their threading, structured clone, and transfer semantics.\nInside a worker, [<code>worker_threads.parentPort</code>][] is the port behind\n<code>self.postMessage()</code> and the worker's <code>message</code> events, <code>isMainThread</code> is\n<code>false</code>, and <code>workerData</code> is <code>undefined</code>.</p>\n<p>Web Workers, like <code>node:worker_threads</code> workers, keep the event loop alive by\ndefault. In Node.js, Web Workers implement the <a href=\"process.html#processrefmayberefable\">Refable protocol</a>, and can be\nref'd and unref'd using <code>process.ref(worker)</code> and <code>process.unref(worker)</code>.</p>\n<p>As a rule of thumb, use <a href=\"worker_threads.html\"><code>node:worker_threads</code></a> directly when a program\nneeds <code>workerData</code>, a custom <code>env</code> or <code>execArgv</code>, resource limits, stdio\nredirection, the <code>'online'</code> and <code>'exit'</code> events, or <code>worker.threadId</code>;\n<code>Worker</code> accepts only the <code>name</code>, <code>type</code>, and <code>credentials</code> options and,\nper the specification, its <code>terminate()</code> returns <code>undefined</code>, rather than\na promise. Threads started through <a href=\"worker_threads.html\"><code>node:worker_threads</code></a> are ordinary\nNode.js threads and do not get the worker global scope APIs.</p>",
+              "displayName": "Web Workers and `node:worker_threads`"
+            }
+          ]
         },
         {
           "textRaw": "Class: `WritableStream`",
-          "type": "class",
           "name": "WritableStream",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2800,8 +3003,8 @@
         },
         {
           "textRaw": "Class: `WritableStreamDefaultController`",
-          "type": "class",
           "name": "WritableStreamDefaultController",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2821,8 +3024,8 @@
         },
         {
           "textRaw": "Class: `WritableStreamDefaultWriter`",
-          "type": "class",
           "name": "WritableStreamDefaultWriter",
+          "type": "class",
           "meta": {
             "added": [
               "v18.0.0"
@@ -2844,8 +3047,8 @@
       "methods": [
         {
           "textRaw": "`atob(data)`",
-          "type": "method",
           "name": "atob",
+          "type": "method",
           "meta": {
             "added": [
               "v16.0.0"
@@ -2856,15 +3059,19 @@
           "stabilityText": "Legacy. Use `Buffer.from(data, 'base64')` instead.",
           "signatures": [
             {
-              "params": []
+              "params": [
+                {
+                  "name": "data"
+                }
+              ]
             }
           ],
           "desc": "<p>Global alias for <a href=\"buffer.html#bufferatobdata\"><code>buffer.atob()</code></a>.</p>\n<p>An automated migration is available (<a href=\"https://github.com/nodejs/userland-migrations/tree/main/recipes/buffer-atob-btoa\">source</a>):</p>\n<pre><code class=\"language-bash\">npx codemod@latest @nodejs/buffer-atob-btoa\n</code></pre>"
         },
         {
           "textRaw": "`btoa(data)`",
-          "type": "method",
           "name": "btoa",
+          "type": "method",
           "meta": {
             "added": [
               "v16.0.0"
@@ -2875,15 +3082,19 @@
           "stabilityText": "Legacy. Use `buf.toString('base64')` instead.",
           "signatures": [
             {
-              "params": []
+              "params": [
+                {
+                  "name": "data"
+                }
+              ]
             }
           ],
           "desc": "<p>Global alias for <a href=\"buffer.html#bufferbtoadata\"><code>buffer.btoa()</code></a>.</p>\n<p>An automated migration is available (<a href=\"https://github.com/nodejs/userland-migrations/tree/main/recipes/buffer-atob-btoa\">source</a>):</p>\n<pre><code class=\"language-bash\">npx codemod@latest @nodejs/buffer-atob-btoa\n</code></pre>"
         },
         {
           "textRaw": "`clearImmediate(immediateObject)`",
-          "type": "method",
           "name": "clearImmediate",
+          "type": "method",
           "meta": {
             "added": [
               "v0.9.1"
@@ -2892,15 +3103,19 @@
           },
           "signatures": [
             {
-              "params": []
+              "params": [
+                {
+                  "name": "immediateObject"
+                }
+              ]
             }
           ],
           "desc": "<p><a href=\"timers.html#clearimmediateimmediate\"><code>clearImmediate</code></a> is described in the <a href=\"timers.html\">timers</a> section.</p>"
         },
         {
           "textRaw": "`clearInterval(intervalObject)`",
-          "type": "method",
           "name": "clearInterval",
+          "type": "method",
           "meta": {
             "added": [
               "v0.0.1"
@@ -2909,15 +3124,19 @@
           },
           "signatures": [
             {
-              "params": []
+              "params": [
+                {
+                  "name": "intervalObject"
+                }
+              ]
             }
           ],
           "desc": "<p><a href=\"timers.html#clearintervaltimeout\"><code>clearInterval</code></a> is described in the <a href=\"timers.html\">timers</a> section.</p>"
         },
         {
           "textRaw": "`clearTimeout(timeoutObject)`",
-          "type": "method",
           "name": "clearTimeout",
+          "type": "method",
           "meta": {
             "added": [
               "v0.0.1"
@@ -2926,15 +3145,19 @@
           },
           "signatures": [
             {
-              "params": []
+              "params": [
+                {
+                  "name": "timeoutObject"
+                }
+              ]
             }
           ],
           "desc": "<p><a href=\"timers.html#cleartimeouttimeout\"><code>clearTimeout</code></a> is described in the <a href=\"timers.html\">timers</a> section.</p>"
         },
         {
           "textRaw": "`queueMicrotask(callback)`",
-          "type": "method",
           "name": "queueMicrotask",
+          "type": "method",
           "meta": {
             "added": [
               "v11.0.0"
@@ -2957,8 +3180,8 @@
         },
         {
           "textRaw": "`require()`",
-          "type": "method",
           "name": "require",
+          "type": "method",
           "signatures": [
             {
               "params": []
@@ -2968,8 +3191,8 @@
         },
         {
           "textRaw": "`setImmediate(callback[, ...args])`",
-          "type": "method",
           "name": "setImmediate",
+          "type": "method",
           "meta": {
             "added": [
               "v0.9.1"
@@ -2978,15 +3201,23 @@
           },
           "signatures": [
             {
-              "params": []
+              "params": [
+                {
+                  "name": "callback"
+                },
+                {
+                  "name": "...args",
+                  "optional": true
+                }
+              ]
             }
           ],
           "desc": "<p><a href=\"timers.html#setimmediatecallback-args\"><code>setImmediate</code></a> is described in the <a href=\"timers.html\">timers</a> section.</p>"
         },
         {
           "textRaw": "`setInterval(callback, delay[, ...args])`",
-          "type": "method",
           "name": "setInterval",
+          "type": "method",
           "meta": {
             "added": [
               "v0.0.1"
@@ -2995,15 +3226,26 @@
           },
           "signatures": [
             {
-              "params": []
+              "params": [
+                {
+                  "name": "callback"
+                },
+                {
+                  "name": "delay"
+                },
+                {
+                  "name": "...args",
+                  "optional": true
+                }
+              ]
             }
           ],
           "desc": "<p><a href=\"timers.html#setintervalcallback-delay-args\"><code>setInterval</code></a> is described in the <a href=\"timers.html\">timers</a> section.</p>"
         },
         {
           "textRaw": "`setTimeout(callback, delay[, ...args])`",
-          "type": "method",
           "name": "setTimeout",
+          "type": "method",
           "meta": {
             "added": [
               "v0.0.1"
@@ -3012,15 +3254,26 @@
           },
           "signatures": [
             {
-              "params": []
+              "params": [
+                {
+                  "name": "callback"
+                },
+                {
+                  "name": "delay"
+                },
+                {
+                  "name": "...args",
+                  "optional": true
+                }
+              ]
             }
           ],
           "desc": "<p><a href=\"timers.html#settimeoutcallback-delay-args\"><code>setTimeout</code></a> is described in the <a href=\"timers.html\">timers</a> section.</p>"
         },
         {
           "textRaw": "`structuredClone(value[, options])`",
-          "type": "method",
           "name": "structuredClone",
+          "type": "method",
           "meta": {
             "added": [
               "v17.0.0"
@@ -3029,7 +3282,15 @@
           },
           "signatures": [
             {
-              "params": []
+              "params": [
+                {
+                  "name": "value"
+                },
+                {
+                  "name": "options",
+                  "optional": true
+                }
+              ]
             }
           ],
           "desc": "<p>The WHATWG <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone\"><code>structuredClone</code></a> method.</p>"

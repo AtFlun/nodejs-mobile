@@ -119,7 +119,8 @@ added: v12.11.0
 -->
 
 Connects a session to the main thread inspector back-end. An exception will
-be thrown if this API was not called on a Worker thread.
+be thrown if this API was not called on a Worker thread, or if
+[`--process-timeout`][] is used, as the session could pause the main thread.
 
 #### `session.disconnect()`
 
@@ -298,7 +299,8 @@ added: v12.11.0
 -->
 
 Connects a session to the main thread inspector back-end. An exception will
-be thrown if this API was not called on a Worker thread.
+be thrown if this API was not called on a Worker thread, or if
+[`--process-timeout`][] is used, as the session could pause the main thread.
 
 #### `session.disconnect()`
 
@@ -456,6 +458,9 @@ and flow control has been passed to the debugger client.
 See the [security warning][] regarding the `host`
 parameter usage.
 
+Throws an [`ERR_INSPECTOR_NOT_AVAILABLE`][] error if [`--process-timeout`][] is
+used.
+
 ### `inspector.url()`
 
 * Returns: {string|undefined}
@@ -514,7 +519,9 @@ inspector.Network.requestWillBeSent({
 ### `inspector.Network.dataReceived([params])`
 
 <!-- YAML
-added: v24.2.0
+added:
+ - v24.2.0
+ - v22.17.0
 -->
 
 * `params` {Object}
@@ -529,7 +536,9 @@ Also enables `Network.getResponseBody` command to retrieve the response data.
 ### `inspector.Network.dataSent([params])`
 
 <!-- YAML
-added: v24.3.0
+added:
+  - v24.3.0
+  - v22.18.0
 -->
 
 * `params` {Object}
@@ -645,6 +654,7 @@ This event indicates that a WebSocket connection has been closed.
 <!-- YAML
 added:
   - v24.5.0
+  - v22.19.0
 -->
 
 > Stability: 1.1 - Active Development
@@ -681,7 +691,7 @@ For more details, see the official CDP documentation: [Network.loadNetworkResour
 
 <!-- YAML
 added:
-  - v24.16.0
+  - v25.5.0
 -->
 
 * `params` {Object}
@@ -702,7 +712,7 @@ This event indicates that a new item has been added to the storage.
 
 <!-- YAML
 added:
-  - v24.16.0
+  - v25.5.0
 -->
 
 * `params` {Object}
@@ -722,7 +732,7 @@ This event indicates that an item has been removed from the storage.
 
 <!-- YAML
 added:
-  - v24.16.0
+  - v25.5.0
 -->
 
 * `params` {Object}
@@ -744,7 +754,7 @@ This event indicates that a storage item has been updated.
 
 <!-- YAML
 added:
-  - v24.16.0
+  - v25.5.0
 -->
 
 * `params` {Object}
@@ -764,7 +774,7 @@ storage.
 
 <!-- YAML
 added:
-  - v24.16.0
+  - v25.5.0
 -->
 
 * `params` {Object}
@@ -792,7 +802,9 @@ connection.
 [Debugger]: debugger.md
 [Heap Profiler]: https://chromedevtools.github.io/devtools-protocol/v8/HeapProfiler
 [`'Debugger.paused'`]: https://chromedevtools.github.io/devtools-protocol/v8/Debugger#event-paused
+[`--process-timeout`]: cli.md#--process-timeoutduration
 [`Debugger` domain]: https://chromedevtools.github.io/devtools-protocol/v8/Debugger
+[`ERR_INSPECTOR_NOT_AVAILABLE`]: errors.md#err_inspector_not_available
 [`inspector.close()`]: #inspectorclose
 [`session.connect()`]: #sessionconnect
 [`session.connectToMainThread()`]: #sessionconnecttomainthread

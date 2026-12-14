@@ -54,8 +54,8 @@ class KeyObjectData final : public MemoryRetainer {
 
   KeyType GetKeyType() const;
 
-  // These functions allow unprotected access to the raw key material and should
-  // only be used to implement cryptographic operations requiring the key.
+  // The key material is immutable and can be used concurrently by operations
+  // with separate contexts.
   const ncrypto::EVPKeyPointer& GetAsymmetricKey() const;
   const char* GetSymmetricKey() const;
   size_t GetSymmetricKeySize() const;
@@ -63,8 +63,6 @@ class KeyObjectData final : public MemoryRetainer {
   void MemoryInfo(MemoryTracker* tracker) const override;
   SET_MEMORY_INFO_NAME(KeyObjectData)
   SET_SELF_SIZE(KeyObjectData)
-
-  Mutex& mutex() const;
 
   static v8::Maybe<ncrypto::EVPKeyPointer::PublicKeyEncodingConfig>
   GetPublicKeyEncodingFromJs(const v8::FunctionCallbackInfo<v8::Value>& args,
@@ -77,7 +75,9 @@ class KeyObjectData final : public MemoryRetainer {
       bool allow_key_object);
 
   static KeyObjectData GetPublicOrPrivateKeyFromJs(
-      const v8::FunctionCallbackInfo<v8::Value>& args, unsigned int* offset);
+      const v8::FunctionCallbackInfo<v8::Value>& args,
+      unsigned int* offset,
+      bool allow_private_key_store = false);
 
   static v8::Maybe<ncrypto::EVPKeyPointer::PrivateKeyEncodingConfig>
   GetPrivateKeyEncodingFromJs(const v8::FunctionCallbackInfo<v8::Value>& args,
@@ -95,11 +95,11 @@ class KeyObjectData final : public MemoryRetainer {
       v8::Local<v8::Value>* out);
 
   inline KeyObjectData addRef() const {
-    return KeyObjectData(key_type_, mutex_, data_);
+    return KeyObjectData(key_type_, data_);
   }
 
   inline KeyObjectData addRefWithType(KeyType type) const {
-    return KeyObjectData(type, mutex_, data_);
+    return KeyObjectData(type, data_);
   }
 
  private:
@@ -113,22 +113,23 @@ class KeyObjectData final : public MemoryRetainer {
                                     const char* default_msg);
 
   KeyType key_type_;
-  mutable std::shared_ptr<Mutex> mutex_;
 
-  struct Data {
+  struct Data final : public MemoryRetainer {
     const ByteSource symmetric_key;
     const ncrypto::EVPKeyPointer asymmetric_key;
     explicit Data(ByteSource symmetric_key)
         : symmetric_key(std::move(symmetric_key)) {}
     explicit Data(ncrypto::EVPKeyPointer asymmetric_key)
         : asymmetric_key(std::move(asymmetric_key)) {}
+
+    void MemoryInfo(MemoryTracker* tracker) const override;
+    SET_MEMORY_INFO_NAME(KeyObjectData::Data)
+    SET_SELF_SIZE(Data)
   };
   std::shared_ptr<Data> data_;
 
-  KeyObjectData(KeyType type,
-                std::shared_ptr<Mutex> mutex,
-                std::shared_ptr<Data> data)
-      : key_type_(type), mutex_(std::move(mutex)), data_(std::move(data)) {}
+  KeyObjectData(KeyType type, std::shared_ptr<Data> data)
+      : key_type_(type), data_(std::move(data)) {}
 };
 
 class KeyObjectHandle : public BaseObject {
@@ -175,6 +176,8 @@ class KeyObjectHandle : public BaseObject {
       const v8::FunctionCallbackInfo<v8::Value>& args);
   static void ExportECPrivateRaw(
       const v8::FunctionCallbackInfo<v8::Value>& args);
+  static void ExportECPrivatePkcs8(
+      const v8::FunctionCallbackInfo<v8::Value>& args);
   static void RawSeed(const v8::FunctionCallbackInfo<v8::Value>& args);
 
   v8::MaybeLocal<v8::Value> ExportSecretKey() const;
@@ -203,6 +206,7 @@ class NativeKeyObject : public BaseObject {
   static void New(const v8::FunctionCallbackInfo<v8::Value>& args);
   static void CreateNativeKeyObjectClass(
       const v8::FunctionCallbackInfo<v8::Value>& args);
+  static void IsKeyObject(const v8::FunctionCallbackInfo<v8::Value>& args);
 
   // True if `value` is a real NativeKeyObject instance. Uses the
   // FunctionTemplate stored on the Environment as a brand check.
@@ -251,9 +255,12 @@ class NativeKeyObject : public BaseObject {
 
 // NativeCryptoKey is the native base class for the Web Crypto
 // `CryptoKey`. It holds the internal slots - `[[type]]` as an enum,
-// `[[extractable]]`, `[[algorithm]]`, `[[usages]]` as a mask, and the
-// underlying KeyObjectData. The public `type`, `extractable`,
-// `algorithm`, and `usages` accessors on `CryptoKey.prototype` are
+// `[[extractable]]`, `[[algorithm]]`, `[[usages]]` as a mask, the
+// primary underlying KeyObjectData. Hybrid KEM CryptoKeys may also store an
+// optional secondary KeyObjectData and optional seed_data, both of which are
+// only used to reconstruct their hybrid key material. The public `type`,
+// `extractable`, `algorithm`, and `usages` accessors on `CryptoKey.prototype`
+// are
 // user-configurable per Web IDL, so internal consumers read these
 // values directly from the C++ side via a single `GetSlots` call
 // which returns all slots at once; JS primes a per-instance cache
@@ -271,6 +278,7 @@ class NativeCryptoKey : public BaseObject {
   static void New(const v8::FunctionCallbackInfo<v8::Value>& args);
   static void CreateCryptoKeyClass(
       const v8::FunctionCallbackInfo<v8::Value>& args);
+  static void IsCryptoKey(const v8::FunctionCallbackInfo<v8::Value>& args);
 
   static v8::MaybeLocal<v8::Value> Create(Environment* env,
                                           const KeyObjectData& data,
@@ -283,8 +291,10 @@ class NativeCryptoKey : public BaseObject {
   // Used by `GetSlots` to validate its receiver.
   static bool HasInstance(Environment* env, v8::Local<v8::Value> value);
 
-  // Returns [type, extractable, algorithm, usages mask, handle] in one call
-  // so JS can prime a per-instance cache on first access.
+  // Returns [type, extractable, algorithm, usages mask, handle,
+  // secondary handle, seed data] in one call so JS can prime a per-instance
+  // cache on first access. The secondary handle and seed data slots are only
+  // used by Hybrid KEM CryptoKeys.
   static void GetSlots(const v8::FunctionCallbackInfo<v8::Value>& args);
 
   void MemoryInfo(MemoryTracker* tracker) const override;
@@ -294,10 +304,15 @@ class NativeCryptoKey : public BaseObject {
   class CryptoKeyTransferData : public worker::TransferData {
    public:
     CryptoKeyTransferData(const KeyObjectData& data,
+                          const KeyObjectData& secondary_data,
+                          ByteSource&& seed_data,
                           v8::Global<v8::Object>&& algorithm,
                           uint32_t usages_mask,
                           bool extractable)
         : data_(data.addRef()),
+          secondary_data_(secondary_data ? secondary_data.addRef()
+                                         : KeyObjectData()),
+          seed_data_(std::move(seed_data)),
           algorithm_(std::move(algorithm)),
           usages_mask_(usages_mask),
           extractable_(extractable) {}
@@ -317,6 +332,8 @@ class NativeCryptoKey : public BaseObject {
 
    private:
     KeyObjectData data_;
+    KeyObjectData secondary_data_;
+    ByteSource seed_data_;
     v8::Global<v8::Object> algorithm_;
     uint32_t usages_mask_;
     bool extractable_;
@@ -329,16 +346,28 @@ class NativeCryptoKey : public BaseObject {
       v8::ValueDeserializer* deserializer) override;
 
   const KeyObjectData& handle_data() const { return handle_data_; }
+  const KeyObjectData& secondary_handle_data() const {
+    return secondary_handle_data_;
+  }
 
  private:
   NativeCryptoKey(Environment* env,
                   v8::Local<v8::Object> wrap,
-                  const KeyObjectData& handle_data)
-      : BaseObject(env, wrap), handle_data_(handle_data.addRef()) {
+                  const KeyObjectData& handle_data,
+                  const KeyObjectData& secondary_handle_data,
+                  ByteSource&& seed_data)
+      : BaseObject(env, wrap),
+        handle_data_(handle_data.addRef()),
+        secondary_handle_data_(secondary_handle_data
+                                   ? secondary_handle_data.addRef()
+                                   : KeyObjectData()),
+        seed_data_(std::move(seed_data)) {
     MakeWeak();
   }
 
   KeyObjectData handle_data_;
+  KeyObjectData secondary_handle_data_;
+  ByteSource seed_data_;
   uint32_t usages_mask_ = 0;
   bool extractable_ = false;
 };
@@ -349,147 +378,6 @@ enum WebCryptoKeyFormat {
   kWebCryptoKeyFormatSPKI,
   kWebCryptoKeyFormatJWK
 };
-
-enum class WebCryptoKeyExportStatus {
-  OK,
-  INVALID_KEY_TYPE,
-  FAILED
-};
-
-template <typename KeyExportTraits>
-class KeyExportJob final : public CryptoJob<KeyExportTraits> {
- public:
-  using AdditionalParams = typename KeyExportTraits::AdditionalParameters;
-
-  static void New(const v8::FunctionCallbackInfo<v8::Value>& args) {
-    Environment* env = Environment::GetCurrent(args);
-    CHECK(args.IsConstructCall());
-
-    CryptoJobMode mode = GetCryptoJobMode(args[0]);
-
-    CHECK(args[1]->IsUint32());  // Export Type
-    CHECK(args[2]->IsObject());  // KeyObject
-
-    WebCryptoKeyFormat format =
-        static_cast<WebCryptoKeyFormat>(args[1].As<v8::Uint32>()->Value());
-
-    KeyObjectHandle* key;
-    ASSIGN_OR_RETURN_UNWRAP(&key, args[2]);
-
-    CHECK_NOT_NULL(key);
-
-    AdditionalParams params;
-    if (KeyExportTraits::AdditionalConfig(args, 3, &params).IsNothing()) {
-      // The KeyExportTraits::AdditionalConfig is responsible for
-      // calling an appropriate THROW_CRYPTO_* variant reporting
-      // whatever error caused initialization to fail.
-      return;
-    }
-
-    new KeyExportJob<KeyExportTraits>(
-        env,
-        args.This(),
-        mode,
-        key->Data(),
-        format,
-        std::move(params));
-  }
-
-  static void Initialize(
-      Environment* env,
-      v8::Local<v8::Object> target) {
-    CryptoJob<KeyExportTraits>::Initialize(New, env, target);
-  }
-
-  static void RegisterExternalReferences(ExternalReferenceRegistry* registry) {
-    CryptoJob<KeyExportTraits>::RegisterExternalReferences(New, registry);
-  }
-
-  KeyExportJob(Environment* env,
-               v8::Local<v8::Object> object,
-               CryptoJobMode mode,
-               const KeyObjectData& key,
-               WebCryptoKeyFormat format,
-               AdditionalParams&& params)
-      : CryptoJob<KeyExportTraits>(env,
-                                   object,
-                                   AsyncWrap::PROVIDER_KEYEXPORTREQUEST,
-                                   mode,
-                                   std::move(params)),
-        key_(key.addRef()),
-        format_(format) {}
-
-  WebCryptoKeyFormat format() const { return format_; }
-
-  void DoThreadPoolWork() override {
-    const WebCryptoKeyExportStatus status =
-        KeyExportTraits::DoExport(
-            key_,
-            format_,
-            *CryptoJob<KeyExportTraits>::params(),
-            &out_);
-    if (status == WebCryptoKeyExportStatus::OK) {
-      // Success!
-      return;
-    }
-    CryptoErrorStore* errors = CryptoJob<KeyExportTraits>::errors();
-    errors->Capture();
-    if (errors->Empty()) {
-      switch (status) {
-        case WebCryptoKeyExportStatus::OK:
-          UNREACHABLE();
-          break;
-        case WebCryptoKeyExportStatus::INVALID_KEY_TYPE:
-          errors->Insert(NodeCryptoError::INVALID_KEY_TYPE);
-          break;
-        case WebCryptoKeyExportStatus::FAILED:
-          errors->Insert(NodeCryptoError::CIPHER_JOB_FAILED);
-          break;
-      }
-    }
-  }
-
-  v8::Maybe<void> ToResult(v8::Local<v8::Value>* err,
-                           v8::Local<v8::Value>* result) override {
-    Environment* env = AsyncWrap::env();
-    CryptoErrorStore* errors = CryptoJob<KeyExportTraits>::errors();
-    if (out_.size() > 0) {
-      CHECK(errors->Empty());
-      *err = v8::Undefined(env->isolate());
-      *result = out_.ToArrayBuffer(env);
-      if (result->IsEmpty()) {
-        return v8::Nothing<void>();
-      }
-    } else {
-      if (errors->Empty()) errors->Capture();
-      CHECK(!errors->Empty());
-      *result = v8::Undefined(env->isolate());
-      if (!errors->ToException(env).ToLocal(err)) {
-        return v8::Nothing<void>();
-      }
-    }
-    CHECK(!result->IsEmpty());
-    CHECK(!err->IsEmpty());
-    return v8::JustVoid();
-  }
-
-  SET_SELF_SIZE(KeyExportJob)
-  void MemoryInfo(MemoryTracker* tracker) const override {
-    tracker->TrackFieldWithSize("out", out_.size());
-    CryptoJob<KeyExportTraits>::MemoryInfo(tracker);
-  }
-
- private:
-  KeyObjectData key_;
-  WebCryptoKeyFormat format_;
-  ByteSource out_;
-};
-
-WebCryptoKeyExportStatus PKEY_SPKI_Export(const KeyObjectData& key_data,
-                                          ByteSource* out);
-
-WebCryptoKeyExportStatus PKEY_PKCS8_Export(const KeyObjectData& key_data,
-                                           ByteSource* out);
 
 namespace Keys {
 void Initialize(Environment* env, v8::Local<v8::Object> target);

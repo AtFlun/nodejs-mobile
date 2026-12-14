@@ -26,7 +26,6 @@ namespace crypto {
 // The iteration count should be as high as possible.
 
 struct PBKDF2Config final : public MemoryRetainer {
-  CryptoJobMode mode;
   KeyObjectData key;
   ByteSource pass;
   ByteSource salt;
@@ -60,7 +59,8 @@ struct PBKDF2Traits final {
   static bool DeriveBits(Environment* env,
                          const PBKDF2Config& params,
                          ByteSource* out,
-                         CryptoJobMode mode);
+                         CryptoJobMode mode,
+                         CryptoErrorStore* errors);
 
   static v8::MaybeLocal<v8::Value> EncodeOutput(Environment* env,
                                                 const PBKDF2Config& params,

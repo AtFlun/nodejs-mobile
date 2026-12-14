@@ -8,18 +8,8 @@ const { WPTRunner } = require('../common/wpt');
 
 const runner = new WPTRunner('WebCryptoAPI');
 
-runner.setInitScript(`
-if (Uint8Array.fromHex === undefined) {
-  Object.defineProperty(Uint8Array, 'fromHex', {
-    __proto__: null,
-    configurable: true,
-    writable: true,
-    value(hex) {
-      return new Uint8Array(Buffer.from(hex, 'hex'));
-    },
-  });
-}
-`);
+// Experimental warnings drown out the actual test output.
+runner.setFlags(['--disable-warning=ExperimentalWarning']);
 
 runner.pretendGlobalThisAs('Window');
 

@@ -1644,10 +1644,14 @@ See how to write a custom [rejection handler][rejection].
 <!-- YAML
 added: v0.9.12
 changes:
-  - version: v24.14.0
+  - version:
+     - v25.4.0
+     - v24.14.0
     pr-url: https://github.com/nodejs/node/pull/60214
     description: Now accepts EventTarget arguments.
-  - version: v24.14.0
+  - version:
+     - v25.4.0
+     - v24.14.0
     pr-url: https://github.com/nodejs/node/pull/60214
     description: Deprecation revoked.
   - version: v3.2.0
@@ -1879,7 +1883,13 @@ added:
  - v20.5.0
  - v18.18.0
 changes:
- - version: v24.0.0
+ - version: v26.11.0
+   pr-url: https://github.com/nodejs/node/pull/65640
+   description: When the signal is already aborted, the listener now receives an
+                `abort` event and disposing cancels the pending call.
+ - version:
+   - v24.0.0
+   - v22.16.0
    pr-url: https://github.com/nodejs/node/pull/57765
    description: Change stability index for this feature from Experimental to Stable.
 -->
@@ -1901,6 +1911,9 @@ two issues by listening to the event such that `stopImmediatePropagation` does
 not prevent the listener from running.
 
 Returns a disposable so that it may be unsubscribed from more easily.
+
+If `signal` is already aborted, the listener is called with an `abort` event in a
+microtask. Disposing before that microtask runs cancels the call.
 
 ```cjs
 const { addAbortListener } = require('node:events');

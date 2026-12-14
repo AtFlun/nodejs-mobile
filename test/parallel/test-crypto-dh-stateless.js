@@ -5,8 +5,11 @@ if (!common.hasCrypto)
 
 const assert = require('assert');
 const crypto = require('crypto');
-const { hasOpenSSL } = require('../common/crypto');
-const isBoringSSL = process.features.openssl_is_boringssl;
+const {
+  hasOpenSSL,
+  isBoringSSL: commonIsBoringSSL,
+} = require('../common/crypto');
+const isBoringSSL = commonIsBoringSSL;
 
 // Error code for a key-type mismatch during (EC)DH. The underlying OpenSSL
 // error code varies by version, and in OpenSSL 4.0 by platform: some builds
@@ -200,23 +203,12 @@ function testDH(options, expected) {
   }));
 }
 
-function isOpenSSLCodeExpectation(value) {
-  return String(value).includes('OSSL_');
-}
-
 // Verifies diffieHellman fails with expected error, both sync and async.
 function testDHError(options, expected) {
   assert.throws(() => crypto.diffieHellman(options), expected);
   const callback = common.mustCall((err) => {
     assert.ok(err);
     for (const [key, value] of Object.entries(expected)) {
-      if (key === 'code' &&
-          err.code === undefined &&
-          isOpenSSLCodeExpectation(value)) {
-        assert.strictEqual(err.name, 'Error');
-        assert.strictEqual(typeof err.message, 'string');
-        continue;
-      }
       if (value instanceof RegExp) {
         assert.match(err[key], value);
       } else {

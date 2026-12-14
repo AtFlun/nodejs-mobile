@@ -629,7 +629,9 @@ console.log(JSON.stringify(myURLs));
 <!-- YAML
 added: v16.7.0
 changes:
- - version: v24.0.0
+ - version:
+    - v24.0.0
+    - v22.17.0
    pr-url: https://github.com/nodejs/node/pull/57513
    description: Marking the API stable.
 -->
@@ -667,7 +669,9 @@ to other workers or the main thread.
 <!-- YAML
 added: v16.7.0
 changes:
- - version: v24.0.0
+ - version:
+    - v24.0.0
+    - v22.17.0
    pr-url: https://github.com/nodejs/node/pull/57513
    description: Marking the API stable.
 -->
@@ -826,6 +830,7 @@ console.log(myPattern.exec('https://nodejs.org/docs/latest/api/dns.html'));
 
 * `input` {string | Object} A URL or URL parts
 * `baseURL` {string | undefined} A base URL string
+* Returns {boolean}
 
 Input can be a string or an object providing the individual URL parts. The
 object members can be any of `protocol`, `username`, `password`, `hostname`,
@@ -1374,7 +1379,9 @@ fileURLToPath('file:///hello world');      // Correct:   /hello world (POSIX)
 ### `url.fileURLToPathBuffer(url[, options])`
 
 <!--
-added: v24.3.0
+added:
+ - v24.3.0
+ - v22.18.0
 -->
 
 * `url` {URL | string} The file URL string or URL object to convert to a path.
@@ -1735,6 +1742,7 @@ changes:
 
 * `urlObject` {Object} A URL object (as returned by `url.parse()` or
   constructed otherwise).
+* Returns: {string}
 
 The `url.format()` method returns a formatted URL string derived from
 `urlObject`.
@@ -1830,6 +1838,7 @@ changes:
 
 * `urlString` {string} A string that will be passed to `url.parse()` and then
   formatted.
+* Returns: {string}
 
 `url.format(urlString)` is shorthand for `url.format(url.parse(urlString))`.
 

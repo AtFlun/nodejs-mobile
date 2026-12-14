@@ -31,6 +31,8 @@
 
 void ngtcp2_ratelim_init(ngtcp2_ratelim *rlim, uint64_t burst, uint64_t rate,
                          ngtcp2_tstamp ts) {
+  burst = ngtcp2_min(burst, NGTCP2_RATELIM_MAX_BURST);
+
   *rlim = (ngtcp2_ratelim){
     .burst = burst,
     .rate = rate,
@@ -41,7 +43,7 @@ void ngtcp2_ratelim_init(ngtcp2_ratelim *rlim, uint64_t burst, uint64_t rate,
 
 /* ratelim_update updates rlim->tokens with the current |ts|. */
 static void ratelim_update(ngtcp2_ratelim *rlim, ngtcp2_tstamp ts) {
-  uint64_t d, gain;
+  uint64_t d, gain, gps;
 
   assert(ts >= rlim->ts);
 
@@ -52,16 +54,20 @@ static void ratelim_update(ngtcp2_ratelim *rlim, ngtcp2_tstamp ts) {
   d = ts - rlim->ts;
   rlim->ts = ts;
 
-  gain = rlim->rate * d + rlim->carry;
+  if (rlim->rate <= (UINT64_MAX - rlim->carry) / d) {
+    gain = rlim->rate * d + rlim->carry;
+    gps = gain / NGTCP2_SECONDS;
 
-  rlim->tokens += gain / NGTCP2_SECONDS;
+    if (gps < rlim->burst && rlim->tokens < rlim->burst - gps) {
+      rlim->tokens += gps;
+      rlim->carry = gain % NGTCP2_SECONDS;
 
-  if (rlim->tokens < rlim->burst) {
-    rlim->carry = gain % NGTCP2_SECONDS;
-  } else {
-    rlim->tokens = rlim->burst;
-    rlim->carry = 0;
+      return;
+    }
   }
+
+  rlim->tokens = rlim->burst;
+  rlim->carry = 0;
 }
 
 int ngtcp2_ratelim_drain(ngtcp2_ratelim *rlim, uint64_t n, ngtcp2_tstamp ts) {

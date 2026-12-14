@@ -4,28 +4,29 @@
   "modules": [
     {
       "textRaw": "UDP/datagram sockets",
-      "name": "dgram",
+      "name": "udp/datagram_sockets",
       "introduced_in": "v0.10.0",
+      "type": "module",
       "stability": 2,
       "stabilityText": "Stable",
-      "desc": "<p><strong>Source Code:</strong> <a href=\"https://github.com/nodejs/node/blob/v24.19.0/lib/dgram.js\">lib/dgram.js</a></p>\n<p>The <code>node:dgram</code> module provides an implementation of UDP datagram sockets.</p>\n<pre><code class=\"language-mjs\">import dgram from 'node:dgram';\n\nconst server = dgram.createSocket('udp4');\n\nserver.on('error', (err) => {\n  console.error(`server error:\\n${err.stack}`);\n  server.close();\n});\n\nserver.on('message', (msg, rinfo) => {\n  console.log(`server got: ${msg} from ${rinfo.address}:${rinfo.port}`);\n});\n\nserver.on('listening', () => {\n  const address = server.address();\n  console.log(`server listening ${address.address}:${address.port}`);\n});\n\nserver.bind(41234);\n// Prints: server listening 0.0.0.0:41234\n</code></pre>\n<pre><code class=\"language-cjs\">const dgram = require('node:dgram');\nconst server = dgram.createSocket('udp4');\n\nserver.on('error', (err) => {\n  console.error(`server error:\\n${err.stack}`);\n  server.close();\n});\n\nserver.on('message', (msg, rinfo) => {\n  console.log(`server got: ${msg} from ${rinfo.address}:${rinfo.port}`);\n});\n\nserver.on('listening', () => {\n  const address = server.address();\n  console.log(`server listening ${address.address}:${address.port}`);\n});\n\nserver.bind(41234);\n// Prints: server listening 0.0.0.0:41234\n</code></pre>",
+      "desc": "<p>The <code>node:dgram</code> module provides an implementation of UDP datagram sockets.</p>\n<pre><code class=\"language-mjs\">import dgram from 'node:dgram';\n\nconst server = dgram.createSocket('udp4');\n\nserver.on('error', (err) => {\n  console.error(`server error:\\n${err.stack}`);\n  server.close();\n});\n\nserver.on('message', (msg, rinfo) => {\n  console.log(`server got: ${msg} from ${rinfo.address}:${rinfo.port}`);\n});\n\nserver.on('listening', () => {\n  const address = server.address();\n  console.log(`server listening ${address.address}:${address.port}`);\n});\n\nserver.bind(41234);\n// Prints: server listening 0.0.0.0:41234\n</code></pre>\n<pre><code class=\"language-cjs\">const dgram = require('node:dgram');\nconst server = dgram.createSocket('udp4');\n\nserver.on('error', (err) => {\n  console.error(`server error:\\n${err.stack}`);\n  server.close();\n});\n\nserver.on('message', (msg, rinfo) => {\n  console.log(`server got: ${msg} from ${rinfo.address}:${rinfo.port}`);\n});\n\nserver.on('listening', () => {\n  const address = server.address();\n  console.log(`server listening ${address.address}:${address.port}`);\n});\n\nserver.bind(41234);\n// Prints: server listening 0.0.0.0:41234\n</code></pre>",
       "classes": [
         {
           "textRaw": "Class: `dgram.Socket`",
-          "type": "class",
           "name": "dgram.Socket",
+          "type": "class",
           "meta": {
             "added": [
               "v0.1.99"
             ],
             "changes": []
           },
-          "desc": "<ul>\n<li>Extends: <a href=\"events.html#class-eventemitter\" class=\"type\">&lt;EventEmitter&gt;</a></li>\n</ul>\n<p>Encapsulates the datagram functionality.</p>\n<p>New instances of <code>dgram.Socket</code> are created using <a href=\"#dgramcreatesocketoptions-callback\"><code>dgram.createSocket()</code></a>.\nThe <code>new</code> keyword is not to be used to create <code>dgram.Socket</code> instances.</p>",
+          "desc": "<ul>\n<li>Extends: <a href=\"events.html#class-eventemitter\"><code>&#x3C;EventEmitter></code></a></li>\n</ul>\n<p>Encapsulates the datagram functionality.</p>\n<p>New instances of <code>dgram.Socket</code> are created using <a href=\"#dgramcreatesocketoptions-callback\"><code>dgram.createSocket()</code></a>.\nThe <code>new</code> keyword is not to be used to create <code>dgram.Socket</code> instances.</p>",
           "events": [
             {
               "textRaw": "Event: `'close'`",
-              "type": "event",
               "name": "close",
+              "type": "event",
               "meta": {
                 "added": [
                   "v0.1.99"
@@ -37,8 +38,8 @@
             },
             {
               "textRaw": "Event: `'connect'`",
-              "type": "event",
               "name": "connect",
+              "type": "event",
               "meta": {
                 "added": [
                   "v12.0.0"
@@ -50,8 +51,8 @@
             },
             {
               "textRaw": "Event: `'error'`",
-              "type": "event",
               "name": "error",
+              "type": "event",
               "meta": {
                 "added": [
                   "v0.1.99"
@@ -69,8 +70,8 @@
             },
             {
               "textRaw": "Event: `'listening'`",
-              "type": "event",
               "name": "listening",
+              "type": "event",
               "meta": {
                 "added": [
                   "v0.1.99"
@@ -82,8 +83,8 @@
             },
             {
               "textRaw": "Event: `'message'`",
-              "type": "event",
               "name": "message",
+              "type": "event",
               "meta": {
                 "added": [
                   "v0.1.99"
@@ -101,15 +102,54 @@
                   }
                 ]
               },
-              "params": [],
-              "desc": "<p>The <code>'message'</code> event is emitted when a new datagram is available on a socket.\nThe event handler function is passed two arguments: <code>msg</code> and <code>rinfo</code>.</p>\n<ul>\n<li><code>msg</code> <a href=\"buffer.html#class-buffer\" class=\"type\">&lt;Buffer&gt;</a> The message.</li>\n<li><code>rinfo</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object\" class=\"type\">&lt;Object&gt;</a> Remote address information.\n<ul>\n<li><code>address</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> The sender address.</li>\n<li><code>family</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> The address family (<code>'IPv4'</code> or <code>'IPv6'</code>).</li>\n<li><code>port</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type\" class=\"type\">&lt;number&gt;</a> The sender port.</li>\n<li><code>size</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type\" class=\"type\">&lt;number&gt;</a> The message size.</li>\n</ul>\n</li>\n</ul>\n<p>If the source address of the incoming packet is an IPv6 link-local\naddress, the interface name is added to the <code>address</code>. For\nexample, a packet received on the <code>en0</code> interface might have the\naddress field set to <code>'fe80::2618:1234:ab11:3b9c%en0'</code>, where <code>'%en0'</code>\nis the interface name as a zone ID suffix.</p>"
+              "params": [
+                {
+                  "textRaw": "`msg` {Buffer} The message.",
+                  "name": "msg",
+                  "type": "Buffer",
+                  "desc": "The message."
+                },
+                {
+                  "textRaw": "`rinfo` {Object} Remote address information.",
+                  "name": "rinfo",
+                  "type": "Object",
+                  "desc": "Remote address information.",
+                  "options": [
+                    {
+                      "textRaw": "`address` {string} The sender address.",
+                      "name": "address",
+                      "type": "string",
+                      "desc": "The sender address."
+                    },
+                    {
+                      "textRaw": "`family` {string} The address family (`'IPv4'` or `'IPv6'`).",
+                      "name": "family",
+                      "type": "string",
+                      "desc": "The address family (`'IPv4'` or `'IPv6'`)."
+                    },
+                    {
+                      "textRaw": "`port` {number} The sender port.",
+                      "name": "port",
+                      "type": "number",
+                      "desc": "The sender port."
+                    },
+                    {
+                      "textRaw": "`size` {number} The message size.",
+                      "name": "size",
+                      "type": "number",
+                      "desc": "The message size."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>The <code>'message'</code> event is emitted when a new datagram is available on a socket.\nThe event handler function is passed two arguments: <code>msg</code> and <code>rinfo</code>.</p>\n<p>If the source address of the incoming packet is an IPv6 link-local\naddress, the interface name is added to the <code>address</code>. For\nexample, a packet received on the <code>en0</code> interface might have the\naddress field set to <code>'fe80::2618:1234:ab11:3b9c%en0'</code>, where <code>'%en0'</code>\nis the interface name as a zone ID suffix.</p>"
             }
           ],
           "methods": [
             {
               "textRaw": "`socket.addMembership(multicastAddress[, multicastInterface])`",
-              "type": "method",
               "name": "addMembership",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.6.9"
@@ -127,7 +167,8 @@
                     {
                       "textRaw": "`multicastInterface` {string}",
                       "name": "multicastInterface",
-                      "type": "string"
+                      "type": "string",
+                      "optional": true
                     }
                   ]
                 }
@@ -136,8 +177,8 @@
             },
             {
               "textRaw": "`socket.addSourceSpecificMembership(sourceAddress, groupAddress[, multicastInterface])`",
-              "type": "method",
               "name": "addSourceSpecificMembership",
+              "type": "method",
               "meta": {
                 "added": [
                   "v13.1.0",
@@ -161,7 +202,8 @@
                     {
                       "textRaw": "`multicastInterface` {string}",
                       "name": "multicastInterface",
-                      "type": "string"
+                      "type": "string",
+                      "optional": true
                     }
                   ]
                 }
@@ -170,8 +212,8 @@
             },
             {
               "textRaw": "`socket.address()`",
-              "type": "method",
               "name": "address",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.1.99"
@@ -180,20 +222,20 @@
               },
               "signatures": [
                 {
+                  "params": [],
                   "return": {
                     "textRaw": "Returns: {Object}",
                     "name": "return",
                     "type": "Object"
-                  },
-                  "params": []
+                  }
                 }
               ],
               "desc": "<p>Returns an object containing the address information for a socket.\nFor UDP sockets, this object will contain <code>address</code>, <code>family</code>, and <code>port</code>\nproperties.</p>\n<p>This method throws <code>EBADF</code> if called on an unbound socket.</p>"
             },
             {
               "textRaw": "`socket.bind([port][, address][, callback])`",
-              "type": "method",
               "name": "bind",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.1.99"
@@ -212,28 +254,31 @@
                     {
                       "textRaw": "`port` {integer}",
                       "name": "port",
-                      "type": "integer"
+                      "type": "integer",
+                      "optional": true
                     },
                     {
                       "textRaw": "`address` {string}",
                       "name": "address",
-                      "type": "string"
+                      "type": "string",
+                      "optional": true
                     },
                     {
                       "textRaw": "`callback` {Function} with no parameters. Called when binding is complete.",
                       "name": "callback",
                       "type": "Function",
-                      "desc": "with no parameters. Called when binding is complete."
+                      "desc": "with no parameters. Called when binding is complete.",
+                      "optional": true
                     }
                   ]
                 }
               ],
-              "desc": "<p>For UDP sockets, causes the <code>dgram.Socket</code> to listen for datagram\nmessages on a named <code>port</code> and optional <code>address</code>. If <code>port</code> is not\nspecified or is <code>0</code>, the operating system will attempt to bind to a\nrandom port. If <code>address</code> is not specified, the operating system will\nattempt to listen on all addresses. Once binding is complete, a\n<code>'listening'</code> event is emitted and the optional <code>callback</code> function is\ncalled.</p>\n<p>Specifying both a <code>'listening'</code> event listener and passing a\n<code>callback</code> to the <code>socket.bind()</code> method is not harmful but not very\nuseful.</p>\n<p>A bound datagram socket keeps the Node.js process running to receive\ndatagram messages.</p>\n<p>If binding fails, an <code>'error'</code> event is generated. In rare case (e.g.\nattempting to bind with a closed socket), an <a href=\"errors.html#class-error\"><code>Error</code></a> may be thrown.</p>\n<p>Example of a UDP server listening on port 41234:</p>\n<pre><code class=\"language-mjs\">import dgram from 'node:dgram';\n\nconst server = dgram.createSocket('udp4');\n\nserver.on('error', (err) => {\n  console.error(`server error:\\n${err.stack}`);\n  server.close();\n});\n\nserver.on('message', (msg, rinfo) => {\n  console.log(`server got: ${msg} from ${rinfo.address}:${rinfo.port}`);\n});\n\nserver.on('listening', () => {\n  const address = server.address();\n  console.log(`server listening ${address.address}:${address.port}`);\n});\n\nserver.bind(41234);\n// Prints: server listening 0.0.0.0:41234\n</code></pre>\n<pre><code class=\"language-cjs\">const dgram = require('node:dgram');\nconst server = dgram.createSocket('udp4');\n\nserver.on('error', (err) => {\n  console.error(`server error:\\n${err.stack}`);\n  server.close();\n});\n\nserver.on('message', (msg, rinfo) => {\n  console.log(`server got: ${msg} from ${rinfo.address}:${rinfo.port}`);\n});\n\nserver.on('listening', () => {\n  const address = server.address();\n  console.log(`server listening ${address.address}:${address.port}`);\n});\n\nserver.bind(41234);\n// Prints: server listening 0.0.0.0:41234\n</code></pre>"
+              "desc": "<p>For UDP sockets, causes the <code>dgram.Socket</code> to listen for datagram\nmessages on a named <code>port</code> and optional <code>address</code>. If <code>port</code> is not\nspecified or is <code>0</code>, the operating system will attempt to bind to a\nrandom port. If <code>address</code> is not specified, the operating system will\nattempt to listen on all addresses. Once binding is complete, a\n<code>'listening'</code> event is emitted and the optional <code>callback</code> function is\ncalled.</p>\n<p>Specifying both a <code>'listening'</code> event listener and passing a\n<code>callback</code> to the <code>socket.bind()</code> method is not harmful but not very\nuseful.</p>\n<p>A bound datagram socket keeps the Node.js process running to receive\ndatagram messages.</p>\n<p>If binding fails, an <code>'error'</code> event is generated. In rare cases (e.g.,\nattempting to bind with a closed socket), an <a href=\"errors.html#class-error\"><code>Error</code></a> may be thrown.</p>\n<p>Example of a UDP server listening on port 41234:</p>\n<pre><code class=\"language-mjs\">import dgram from 'node:dgram';\n\nconst server = dgram.createSocket('udp4');\n\nserver.on('error', (err) => {\n  console.error(`server error:\\n${err.stack}`);\n  server.close();\n});\n\nserver.on('message', (msg, rinfo) => {\n  console.log(`server got: ${msg} from ${rinfo.address}:${rinfo.port}`);\n});\n\nserver.on('listening', () => {\n  const address = server.address();\n  console.log(`server listening ${address.address}:${address.port}`);\n});\n\nserver.bind(41234);\n// Prints: server listening 0.0.0.0:41234\n</code></pre>\n<pre><code class=\"language-cjs\">const dgram = require('node:dgram');\nconst server = dgram.createSocket('udp4');\n\nserver.on('error', (err) => {\n  console.error(`server error:\\n${err.stack}`);\n  server.close();\n});\n\nserver.on('message', (msg, rinfo) => {\n  console.log(`server got: ${msg} from ${rinfo.address}:${rinfo.port}`);\n});\n\nserver.on('listening', () => {\n  const address = server.address();\n  console.log(`server listening ${address.address}:${address.port}`);\n});\n\nserver.bind(41234);\n// Prints: server listening 0.0.0.0:41234\n</code></pre>"
             },
             {
               "textRaw": "`socket.bind(options[, callback])`",
-              "type": "method",
               "name": "bind",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.11.14"
@@ -274,31 +319,26 @@
                     {
                       "textRaw": "`callback` {Function}",
                       "name": "callback",
-                      "type": "Function"
+                      "type": "Function",
+                      "optional": true
                     }
                   ]
                 }
               ],
-              "desc": "<p>For UDP sockets, causes the <code>dgram.Socket</code> to listen for datagram\nmessages on a named <code>port</code> and optional <code>address</code> that are passed as\nproperties of an <code>options</code> object passed as the first argument. If\n<code>port</code> is not specified or is <code>0</code>, the operating system will attempt\nto bind to a random port. If <code>address</code> is not specified, the operating\nsystem will attempt to listen on all addresses. Once binding is\ncomplete, a <code>'listening'</code> event is emitted and the optional <code>callback</code>\nfunction is called.</p>\n<p>The <code>options</code> object may contain a <code>fd</code> property. When a <code>fd</code> greater\nthan <code>0</code> is set, it will wrap around an existing socket with the given\nfile descriptor. In this case, the properties of <code>port</code> and <code>address</code>\nwill be ignored.</p>\n<p>Specifying both a <code>'listening'</code> event listener and passing a\n<code>callback</code> to the <code>socket.bind()</code> method is not harmful but not very\nuseful.</p>\n<p>The <code>options</code> object may contain an additional <code>exclusive</code> property that is\nused when using <code>dgram.Socket</code> objects with the <a href=\"cluster.html\"><code>cluster</code></a> module. When\n<code>exclusive</code> is set to <code>false</code> (the default), cluster workers will use the same\nunderlying socket handle allowing connection handling duties to be shared.\nWhen <code>exclusive</code> is <code>true</code>, however, the handle is not shared and attempted\nport sharing results in an error. Creating a <code>dgram.Socket</code> with the <code>reusePort</code>\noption set to <code>true</code> causes <code>exclusive</code> to always be <code>true</code> when <code>socket.bind()</code>\nis called.</p>\n<p>A bound datagram socket keeps the Node.js process running to receive\ndatagram messages.</p>\n<p>If binding fails, an <code>'error'</code> event is generated. In rare case (e.g.\nattempting to bind with a closed socket), an <a href=\"errors.html#class-error\"><code>Error</code></a> may be thrown.</p>\n<p>An example socket listening on an exclusive port is shown below.</p>\n<pre><code class=\"language-js\">socket.bind({\n  address: 'localhost',\n  port: 8000,\n  exclusive: true,\n});\n</code></pre>"
+              "desc": "<p>For UDP sockets, causes the <code>dgram.Socket</code> to listen for datagram\nmessages on a named <code>port</code> and optional <code>address</code> that are passed as\nproperties of an <code>options</code> object passed as the first argument. If\n<code>port</code> is not specified or is <code>0</code>, the operating system will attempt\nto bind to a random port. If <code>address</code> is not specified, the operating\nsystem will attempt to listen on all addresses. Once binding is\ncomplete, a <code>'listening'</code> event is emitted and the optional <code>callback</code>\nfunction is called.</p>\n<p>The <code>options</code> object may contain a <code>fd</code> property. When a <code>fd</code> greater\nthan <code>0</code> is set, it will wrap around an existing socket with the given\nfile descriptor. In this case, the properties of <code>port</code> and <code>address</code>\nwill be ignored.</p>\n<p>Specifying both a <code>'listening'</code> event listener and passing a\n<code>callback</code> to the <code>socket.bind()</code> method is not harmful but not very\nuseful.</p>\n<p>The <code>options</code> object may contain an additional <code>exclusive</code> property that is\nused when using <code>dgram.Socket</code> objects with the <a href=\"cluster.html\"><code>cluster</code></a> module. When\n<code>exclusive</code> is set to <code>false</code> (the default), cluster workers will use the same\nunderlying socket handle allowing connection handling duties to be shared.\nWhen <code>exclusive</code> is <code>true</code>, however, the handle is not shared and attempted\nport sharing results in an error. Creating a <code>dgram.Socket</code> with the <code>reusePort</code>\noption set to <code>true</code> causes <code>exclusive</code> to always be <code>true</code> when <code>socket.bind()</code>\nis called.</p>\n<p>A bound datagram socket keeps the Node.js process running to receive\ndatagram messages.</p>\n<p>If binding fails, an <code>'error'</code> event is generated. In rare cases (e.g.,\nattempting to bind with a closed socket), an <a href=\"errors.html#class-error\"><code>Error</code></a> may be thrown.</p>\n<p>An example socket listening on an exclusive port is shown below.</p>\n<pre><code class=\"language-js\">socket.bind({\n  address: 'localhost',\n  port: 8000,\n  exclusive: true,\n});\n</code></pre>"
             },
             {
               "textRaw": "`socket.bindSync([options])`",
-              "type": "method",
               "name": "bindSync",
+              "type": "method",
               "meta": {
                 "added": [
-                  "v24.19.0"
+                  "v26.4.0"
                 ],
                 "changes": []
               },
               "signatures": [
                 {
-                  "return": {
-                    "textRaw": "Returns: {Object} The bound address as returned by [`socket.address()`][].",
-                    "name": "return",
-                    "type": "Object",
-                    "desc": "The bound address as returned by [`socket.address()`][]."
-                  },
                   "params": [
                     {
                       "textRaw": "`options` {Object}",
@@ -313,22 +353,29 @@
                           "desc": "If omitted or `0`, the operating system will assign an arbitrary unused port."
                         },
                         {
-                          "textRaw": "`address` {string} A numeric IP address to bind to. Unlike [`socket.bind()`][], no DNS resolution is performed, so a host name is not accepted. If omitted, the operating system binds to all addresses (`'0.0.0.0'` for `udp4` sockets, `'::'` for `udp6`).",
+                          "textRaw": "`address` {string} A numeric IP address to bind to. Unlike `socket.bind()`, no DNS resolution is performed, so a host name is not accepted. If omitted, the operating system binds to all addresses (`'0.0.0.0'` for `udp4` sockets, `'::'` for `udp6`).",
                           "name": "address",
                           "type": "string",
-                          "desc": "A numeric IP address to bind to. Unlike [`socket.bind()`][], no DNS resolution is performed, so a host name is not accepted. If omitted, the operating system binds to all addresses (`'0.0.0.0'` for `udp4` sockets, `'::'` for `udp6`)."
+                          "desc": "A numeric IP address to bind to. Unlike `socket.bind()`, no DNS resolution is performed, so a host name is not accepted. If omitted, the operating system binds to all addresses (`'0.0.0.0'` for `udp4` sockets, `'::'` for `udp6`)."
                         }
-                      ]
+                      ],
+                      "optional": true
                     }
-                  ]
+                  ],
+                  "return": {
+                    "textRaw": "Returns: {Object} The bound address as returned by `socket.address()`.",
+                    "name": "return",
+                    "type": "Object",
+                    "desc": "The bound address as returned by `socket.address()`."
+                  }
                 }
               ],
               "desc": "<p>The synchronous counterpart of <a href=\"#socketbindport-address-callback\"><code>socket.bind()</code></a>. <code>bind(2)</code> is a local,\nnon-blocking system call, so the bind is performed inline and the resolved\naddress is returned immediately, including the operating-system-assigned\nephemeral port when <code>port</code> is <code>0</code>:</p>\n<pre><code class=\"language-js\">const dgram = require('node:dgram');\n\nconst socket = dgram.createSocket('udp4');\nconst address = socket.bindSync({ address: '0.0.0.0', port: 0 });\nconsole.log(address); // e.g. { address: '0.0.0.0', family: 'IPv4', port: 53124 }\n</code></pre>\n<p>A bind failure such as <code>EADDRINUSE</code> is thrown synchronously rather than emitted\nas an <code>'error'</code> event. After <code>bindSync()</code> returns, <a href=\"#socketaddress\"><code>socket.address()</code></a> is\nvalid synchronously and the <code>'listening'</code> event is emitted on the next tick.</p>\n<p><code>address</code> must be a numeric IP literal; <code>bindSync()</code> never performs DNS\nresolution (asynchronous name resolution being the only genuinely blocking part\nof binding). Incoming datagrams continue to be delivered asynchronously via the\n<a href=\"#event-message\"><code>'message'</code></a> event. <code>bindSync()</code> always binds the socket's own handle and\ndoes not participate in <a href=\"cluster.html\"><code>cluster</code></a> handle sharing.</p>"
             },
             {
               "textRaw": "`socket.close([callback])`",
-              "type": "method",
               "name": "close",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.1.99"
@@ -342,7 +389,8 @@
                       "textRaw": "`callback` {Function} Called when the socket has been closed.",
                       "name": "callback",
                       "type": "Function",
-                      "desc": "Called when the socket has been closed."
+                      "desc": "Called when the socket has been closed.",
+                      "optional": true
                     }
                   ]
                 }
@@ -351,8 +399,8 @@
             },
             {
               "textRaw": "`socket[Symbol.asyncDispose]()`",
-              "type": "method",
               "name": "[Symbol.asyncDispose]",
+              "type": "method",
               "meta": {
                 "added": [
                   "v20.5.0",
@@ -375,8 +423,8 @@
             },
             {
               "textRaw": "`socket.connect(port[, address][, callback])`",
-              "type": "method",
               "name": "connect",
+              "type": "method",
               "meta": {
                 "added": [
                   "v12.0.0"
@@ -394,13 +442,15 @@
                     {
                       "textRaw": "`address` {string}",
                       "name": "address",
-                      "type": "string"
+                      "type": "string",
+                      "optional": true
                     },
                     {
                       "textRaw": "`callback` {Function} Called when the connection is completed or on error.",
                       "name": "callback",
                       "type": "Function",
-                      "desc": "Called when the connection is completed or on error."
+                      "desc": "Called when the connection is completed or on error.",
+                      "optional": true
                     }
                   ]
                 }
@@ -409,11 +459,11 @@
             },
             {
               "textRaw": "`socket.connectSync(port[, address])`",
-              "type": "method",
               "name": "connectSync",
+              "type": "method",
               "meta": {
                 "added": [
-                  "v24.19.0"
+                  "v26.4.0"
                 ],
                 "changes": []
               },
@@ -426,10 +476,11 @@
                       "type": "integer"
                     },
                     {
-                      "textRaw": "`address` {string} A numeric IP address to connect to. Unlike [`socket.connect()`][], no DNS resolution is performed, so a host name is not accepted. If omitted, `'127.0.0.1'` (for `udp4` sockets) or `'::1'` (for `udp6` sockets) is used.",
+                      "textRaw": "`address` {string} A numeric IP address to connect to. Unlike `socket.connect()`, no DNS resolution is performed, so a host name is not accepted. If omitted, `'127.0.0.1'` (for `udp4` sockets) or `'::1'` (for `udp6` sockets) is used.",
                       "name": "address",
                       "type": "string",
-                      "desc": "A numeric IP address to connect to. Unlike [`socket.connect()`][], no DNS resolution is performed, so a host name is not accepted. If omitted, `'127.0.0.1'` (for `udp4` sockets) or `'::1'` (for `udp6` sockets) is used."
+                      "desc": "A numeric IP address to connect to. Unlike `socket.connect()`, no DNS resolution is performed, so a host name is not accepted. If omitted, `'127.0.0.1'` (for `udp4` sockets) or `'::1'` (for `udp6` sockets) is used.",
+                      "optional": true
                     }
                   ]
                 }
@@ -438,8 +489,8 @@
             },
             {
               "textRaw": "`socket.disconnect()`",
-              "type": "method",
               "name": "disconnect",
+              "type": "method",
               "meta": {
                 "added": [
                   "v12.0.0"
@@ -455,8 +506,8 @@
             },
             {
               "textRaw": "`socket.dropMembership(multicastAddress[, multicastInterface])`",
-              "type": "method",
               "name": "dropMembership",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.6.9"
@@ -474,7 +525,8 @@
                     {
                       "textRaw": "`multicastInterface` {string}",
                       "name": "multicastInterface",
-                      "type": "string"
+                      "type": "string",
+                      "optional": true
                     }
                   ]
                 }
@@ -483,8 +535,8 @@
             },
             {
               "textRaw": "`socket.dropSourceSpecificMembership(sourceAddress, groupAddress[, multicastInterface])`",
-              "type": "method",
               "name": "dropSourceSpecificMembership",
+              "type": "method",
               "meta": {
                 "added": [
                   "v13.1.0",
@@ -508,7 +560,8 @@
                     {
                       "textRaw": "`multicastInterface` {string}",
                       "name": "multicastInterface",
-                      "type": "string"
+                      "type": "string",
+                      "optional": true
                     }
                   ]
                 }
@@ -517,8 +570,8 @@
             },
             {
               "textRaw": "`socket.getRecvBufferSize()`",
-              "type": "method",
               "name": "getRecvBufferSize",
+              "type": "method",
               "meta": {
                 "added": [
                   "v8.7.0"
@@ -527,21 +580,21 @@
               },
               "signatures": [
                 {
+                  "params": [],
                   "return": {
                     "textRaw": "Returns: {number} the `SO_RCVBUF` socket receive buffer size in bytes.",
                     "name": "return",
                     "type": "number",
                     "desc": "the `SO_RCVBUF` socket receive buffer size in bytes."
-                  },
-                  "params": []
+                  }
                 }
               ],
               "desc": "<p>This method throws <a href=\"errors.html#err_socket_buffer_size\"><code>ERR_SOCKET_BUFFER_SIZE</code></a> if called on an unbound socket.</p>"
             },
             {
               "textRaw": "`socket.getSendBufferSize()`",
-              "type": "method",
               "name": "getSendBufferSize",
+              "type": "method",
               "meta": {
                 "added": [
                   "v8.7.0"
@@ -550,21 +603,21 @@
               },
               "signatures": [
                 {
+                  "params": [],
                   "return": {
                     "textRaw": "Returns: {number} the `SO_SNDBUF` socket send buffer size in bytes.",
                     "name": "return",
                     "type": "number",
                     "desc": "the `SO_SNDBUF` socket send buffer size in bytes."
-                  },
-                  "params": []
+                  }
                 }
               ],
               "desc": "<p>This method throws <a href=\"errors.html#err_socket_buffer_size\"><code>ERR_SOCKET_BUFFER_SIZE</code></a> if called on an unbound socket.</p>"
             },
             {
               "textRaw": "`socket.getSendQueueSize()`",
-              "type": "method",
               "name": "getSendQueueSize",
+              "type": "method",
               "meta": {
                 "added": [
                   "v18.8.0",
@@ -574,20 +627,20 @@
               },
               "signatures": [
                 {
+                  "params": [],
                   "return": {
                     "textRaw": "Returns: {number} Number of bytes queued for sending.",
                     "name": "return",
                     "type": "number",
                     "desc": "Number of bytes queued for sending."
-                  },
-                  "params": []
+                  }
                 }
               ]
             },
             {
               "textRaw": "`socket.getSendQueueCount()`",
-              "type": "method",
               "name": "getSendQueueCount",
+              "type": "method",
               "meta": {
                 "added": [
                   "v18.8.0",
@@ -597,20 +650,20 @@
               },
               "signatures": [
                 {
+                  "params": [],
                   "return": {
                     "textRaw": "Returns: {number} Number of send requests currently in the queue awaiting to be processed.",
                     "name": "return",
                     "type": "number",
                     "desc": "Number of send requests currently in the queue awaiting to be processed."
-                  },
-                  "params": []
+                  }
                 }
               ]
             },
             {
               "textRaw": "`socket.ref()`",
-              "type": "method",
               "name": "ref",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.9.1"
@@ -619,20 +672,20 @@
               },
               "signatures": [
                 {
+                  "params": [],
                   "return": {
                     "textRaw": "Returns: {dgram.Socket}",
                     "name": "return",
                     "type": "dgram.Socket"
-                  },
-                  "params": []
+                  }
                 }
               ],
-              "desc": "<p>By default, binding a socket will cause it to block the Node.js process from\nexiting as long as the socket is open. The <code>socket.unref()</code> method can be used\nto exclude the socket from the reference counting that keeps the Node.js\nprocess active. The <code>socket.ref()</code> method adds the socket back to the reference\ncounting and restores the default behavior.</p>\n<p>Calling <code>socket.ref()</code> multiples times will have no additional effect.</p>\n<p>The <code>socket.ref()</code> method returns a reference to the socket so calls can be\nchained.</p>"
+              "desc": "<p>By default, binding a socket will cause it to block the Node.js process from\nexiting as long as the socket is open. The <code>socket.unref()</code> method can be used\nto exclude the socket from the reference counting that keeps the Node.js\nprocess active. The <code>socket.ref()</code> method adds the socket back to the reference\ncounting and restores the default behavior.</p>\n<p>Calling <code>socket.ref()</code> multiple times will have no additional effect.</p>\n<p>The <code>socket.ref()</code> method returns a reference to the socket so calls can be\nchained.</p>"
             },
             {
               "textRaw": "`socket.remoteAddress()`",
-              "type": "method",
               "name": "remoteAddress",
+              "type": "method",
               "meta": {
                 "added": [
                   "v12.0.0"
@@ -641,20 +694,20 @@
               },
               "signatures": [
                 {
+                  "params": [],
                   "return": {
                     "textRaw": "Returns: {Object}",
                     "name": "return",
                     "type": "Object"
-                  },
-                  "params": []
+                  }
                 }
               ],
               "desc": "<p>Returns an object containing the <code>address</code>, <code>family</code>, and <code>port</code> of the remote\nendpoint. This method throws an <a href=\"errors.html#err_socket_dgram_not_connected\"><code>ERR_SOCKET_DGRAM_NOT_CONNECTED</code></a> exception\nif the socket is not connected.</p>"
             },
             {
               "textRaw": "`socket.send(msg[, offset, length][, port][, address][, callback])`",
-              "type": "method",
               "name": "send",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.1.99"
@@ -713,50 +766,55 @@
                       "textRaw": "`offset` {integer} Offset in the buffer where the message starts.",
                       "name": "offset",
                       "type": "integer",
-                      "desc": "Offset in the buffer where the message starts."
+                      "desc": "Offset in the buffer where the message starts.",
+                      "optional": true
                     },
                     {
                       "textRaw": "`length` {integer} Number of bytes in the message.",
                       "name": "length",
                       "type": "integer",
-                      "desc": "Number of bytes in the message."
+                      "desc": "Number of bytes in the message.",
+                      "optional": true
                     },
                     {
                       "textRaw": "`port` {integer} Destination port.",
                       "name": "port",
                       "type": "integer",
-                      "desc": "Destination port."
+                      "desc": "Destination port.",
+                      "optional": true
                     },
                     {
                       "textRaw": "`address` {string} Destination host name or IP address.",
                       "name": "address",
                       "type": "string",
-                      "desc": "Destination host name or IP address."
+                      "desc": "Destination host name or IP address.",
+                      "optional": true
                     },
                     {
                       "textRaw": "`callback` {Function} Called when the message has been sent.",
                       "name": "callback",
                       "type": "Function",
-                      "desc": "Called when the message has been sent."
+                      "desc": "Called when the message has been sent.",
+                      "optional": true
                     }
                   ]
                 }
               ],
-              "desc": "<p>Broadcasts a datagram on the socket.\nFor connectionless sockets, the destination <code>port</code> and <code>address</code> must be\nspecified. Connected sockets, on the other hand, will use their associated\nremote endpoint, so the <code>port</code> and <code>address</code> arguments must not be set.</p>\n<p>The <code>msg</code> argument contains the message to be sent.\nDepending on its type, different behavior can apply. If <code>msg</code> is a <code>Buffer</code>,\nany <code>TypedArray</code> or a <code>DataView</code>,\nthe <code>offset</code> and <code>length</code> specify the offset within the <code>Buffer</code> where the\nmessage begins and the number of bytes in the message, respectively.\nIf <code>msg</code> is a <code>String</code>, then it is automatically converted to a <code>Buffer</code>\nwith <code>'utf8'</code> encoding. With messages that\ncontain multi-byte characters, <code>offset</code> and <code>length</code> will be calculated with\nrespect to <a href=\"buffer.html#static-method-bufferbytelengthstring-encoding\">byte length</a> and not the character position.\nIf <code>msg</code> is an array, <code>offset</code> and <code>length</code> must not be specified.</p>\n<p>The <code>address</code> argument is a string. If the value of <code>address</code> is a host name,\nDNS will be used to resolve the address of the host. If <code>address</code> is not\nprovided or otherwise nullish, <code>'127.0.0.1'</code> (for <code>udp4</code> sockets) or <code>'::1'</code>\n(for <code>udp6</code> sockets) will be used by default.</p>\n<p>If the socket has not been previously bound with a call to <code>bind</code>, the socket\nis assigned a random port number and is bound to the \"all interfaces\" address\n(<code>'0.0.0.0'</code> for <code>udp4</code> sockets, <code>'::0'</code> for <code>udp6</code> sockets.)</p>\n<p>An optional <code>callback</code> function may be specified to as a way of reporting\nDNS errors or for determining when it is safe to reuse the <code>buf</code> object.\nDNS lookups delay the time to send for at least one tick of the\nNode.js event loop.</p>\n<p>The only way to know for sure that the datagram has been sent is by using a\n<code>callback</code>. If an error occurs and a <code>callback</code> is given, the error will be\npassed as the first argument to the <code>callback</code>. If a <code>callback</code> is not given,\nthe error is emitted as an <code>'error'</code> event on the <code>socket</code> object.</p>\n<p>Offset and length are optional but both <em>must</em> be set if either are used.\nThey are supported only when the first argument is a <code>Buffer</code>, a <code>TypedArray</code>,\nor a <code>DataView</code>.</p>\n<p>This method throws <a href=\"errors.html#err_socket_bad_port\"><code>ERR_SOCKET_BAD_PORT</code></a> if called on an unbound socket.</p>\n<p>Example of sending a UDP packet to a port on <code>localhost</code>;</p>\n<pre><code class=\"language-mjs\">import dgram from 'node:dgram';\nimport { Buffer } from 'node:buffer';\n\nconst message = Buffer.from('Some bytes');\nconst client = dgram.createSocket('udp4');\nclient.send(message, 41234, 'localhost', (err) => {\n  client.close();\n});\n</code></pre>\n<pre><code class=\"language-cjs\">const dgram = require('node:dgram');\nconst { Buffer } = require('node:buffer');\n\nconst message = Buffer.from('Some bytes');\nconst client = dgram.createSocket('udp4');\nclient.send(message, 41234, 'localhost', (err) => {\n  client.close();\n});\n</code></pre>\n<p>Example of sending a UDP packet composed of multiple buffers to a port on\n<code>127.0.0.1</code>;</p>\n<pre><code class=\"language-mjs\">import dgram from 'node:dgram';\nimport { Buffer } from 'node:buffer';\n\nconst buf1 = Buffer.from('Some ');\nconst buf2 = Buffer.from('bytes');\nconst client = dgram.createSocket('udp4');\nclient.send([buf1, buf2], 41234, (err) => {\n  client.close();\n});\n</code></pre>\n<pre><code class=\"language-cjs\">const dgram = require('node:dgram');\nconst { Buffer } = require('node:buffer');\n\nconst buf1 = Buffer.from('Some ');\nconst buf2 = Buffer.from('bytes');\nconst client = dgram.createSocket('udp4');\nclient.send([buf1, buf2], 41234, (err) => {\n  client.close();\n});\n</code></pre>\n<p>Sending multiple buffers might be faster or slower depending on the\napplication and operating system. Run benchmarks to\ndetermine the optimal strategy on a case-by-case basis. Generally speaking,\nhowever, sending multiple buffers is faster.</p>\n<p>Example of sending a UDP packet using a socket connected to a port on\n<code>localhost</code>:</p>\n<pre><code class=\"language-mjs\">import dgram from 'node:dgram';\nimport { Buffer } from 'node:buffer';\n\nconst message = Buffer.from('Some bytes');\nconst client = dgram.createSocket('udp4');\nclient.connect(41234, 'localhost', (err) => {\n  client.send(message, (err) => {\n    client.close();\n  });\n});\n</code></pre>\n<pre><code class=\"language-cjs\">const dgram = require('node:dgram');\nconst { Buffer } = require('node:buffer');\n\nconst message = Buffer.from('Some bytes');\nconst client = dgram.createSocket('udp4');\nclient.connect(41234, 'localhost', (err) => {\n  client.send(message, (err) => {\n    client.close();\n  });\n});\n</code></pre>",
+              "desc": "<p>Broadcasts a datagram on the socket.\nFor connectionless sockets, the destination <code>port</code> and <code>address</code> must be\nspecified. Connected sockets, on the other hand, will use their associated\nremote endpoint, so the <code>port</code> and <code>address</code> arguments must not be set.</p>\n<p>The <code>msg</code> argument contains the message to be sent.\nDepending on its type, different behavior can apply. If <code>msg</code> is a <code>Buffer</code>,\nany <code>TypedArray</code> or a <code>DataView</code>,\nthe <code>offset</code> and <code>length</code> specify the offset within the <code>Buffer</code> where the\nmessage begins and the number of bytes in the message, respectively.\nIf <code>msg</code> is a <code>String</code>, then it is automatically converted to a <code>Buffer</code>\nwith <code>'utf8'</code> encoding. With messages that\ncontain multi-byte characters, <code>offset</code> and <code>length</code> will be calculated with\nrespect to <a href=\"buffer.html#static-method-bufferbytelengthstring-encoding\">byte length</a> and not the character position.\nIf <code>msg</code> is an array, <code>offset</code> and <code>length</code> must not be specified.</p>\n<p>The <code>address</code> argument is a string. If the value of <code>address</code> is a host name,\nDNS will be used to resolve the address of the host. If <code>address</code> is not\nprovided or otherwise nullish, <code>'127.0.0.1'</code> (for <code>udp4</code> sockets) or <code>'::1'</code>\n(for <code>udp6</code> sockets) will be used by default.</p>\n<p>If the socket has not been previously bound with a call to <code>bind</code>, the socket\nis assigned a random port number and is bound to the \"all interfaces\" address\n(<code>'0.0.0.0'</code> for <code>udp4</code> sockets, <code>'::0'</code> for <code>udp6</code> sockets.)</p>\n<p>An optional <code>callback</code> function may be specified to as a way of reporting\nDNS errors or for determining when it is safe to reuse the <code>buf</code> object.\nDNS lookups delay the time to send for at least one tick of the\nNode.js event loop.</p>\n<p>The only way to know for sure that the datagram has been sent is by using a\n<code>callback</code>. If an error occurs and a <code>callback</code> is given, the error will be\npassed as the first argument to the <code>callback</code>. If a <code>callback</code> is not given,\nthe error is emitted as an <code>'error'</code> event on the <code>socket</code> object.</p>\n<p>Offset and length are optional but both <em>must</em> be set if either are used.\nThey are supported only when the first argument is a <code>Buffer</code>, a <code>TypedArray</code>,\nor a <code>DataView</code>.</p>\n<p>This method throws <a href=\"errors.html#err_socket_bad_port\"><code>ERR_SOCKET_BAD_PORT</code></a> if called on an unbound socket.</p>\n<p>Example of sending a UDP packet to a port on <code>localhost</code>;</p>\n<pre><code class=\"language-mjs\">import dgram from 'node:dgram';\nimport { Buffer } from 'node:buffer';\n\nconst message = Buffer.from('Some bytes');\nconst client = dgram.createSocket('udp4');\nclient.send(message, 41234, 'localhost', (err) => {\n  client.close();\n});\n</code></pre>\n<pre><code class=\"language-cjs\">const dgram = require('node:dgram');\nconst { Buffer } = require('node:buffer');\n\nconst message = Buffer.from('Some bytes');\nconst client = dgram.createSocket('udp4');\nclient.send(message, 41234, 'localhost', (err) => {\n  client.close();\n});\n</code></pre>\n<p>Example of sending a UDP packet composed of multiple buffers to a port on\n<code>127.0.0.1</code>;</p>\n<pre><code class=\"language-mjs\">import dgram from 'node:dgram';\nimport { Buffer } from 'node:buffer';\n\nconst buf1 = Buffer.from('Some ');\nconst buf2 = Buffer.from('bytes');\nconst client = dgram.createSocket('udp4');\nclient.send([buf1, buf2], 41234, (err) => {\n  client.close();\n});\n</code></pre>\n<pre><code class=\"language-cjs\">const dgram = require('node:dgram');\nconst { Buffer } = require('node:buffer');\n\nconst buf1 = Buffer.from('Some ');\nconst buf2 = Buffer.from('bytes');\nconst client = dgram.createSocket('udp4');\nclient.send([buf1, buf2], 41234, (err) => {\n  client.close();\n});\n</code></pre>\n<p>Sending multiple buffers might be faster or slower, depending on the\napplication and operating system. Run benchmarks to\ndetermine the optimal strategy on a case-by-case basis. Generally speaking,\nhowever, sending multiple buffers is faster.</p>\n<p>Example of sending a UDP packet using a socket connected to a port on\n<code>localhost</code>:</p>\n<pre><code class=\"language-mjs\">import dgram from 'node:dgram';\nimport { Buffer } from 'node:buffer';\n\nconst message = Buffer.from('Some bytes');\nconst client = dgram.createSocket('udp4');\nclient.connect(41234, 'localhost', (err) => {\n  client.send(message, (err) => {\n    client.close();\n  });\n});\n</code></pre>\n<pre><code class=\"language-cjs\">const dgram = require('node:dgram');\nconst { Buffer } = require('node:buffer');\n\nconst message = Buffer.from('Some bytes');\nconst client = dgram.createSocket('udp4');\nclient.connect(41234, 'localhost', (err) => {\n  client.send(message, (err) => {\n    client.close();\n  });\n});\n</code></pre>",
               "modules": [
                 {
                   "textRaw": "Note about UDP datagram size",
                   "name": "note_about_udp_datagram_size",
-                  "desc": "<p>The maximum size of an IPv4/v6 datagram depends on the <code>MTU</code>\n(Maximum Transmission Unit) and on the <code>Payload Length</code> field size.</p>\n<ul>\n<li>\n<p>The <code>Payload Length</code> field is 16 bits wide, which means that a normal\npayload cannot exceed 64K octets including the internet header and data\n(65,507 bytes = 65,535 − 8 bytes UDP header − 20 bytes IP header);\nthis is generally true for loopback interfaces, but such long datagram\nmessages are impractical for most hosts and networks.</p>\n</li>\n<li>\n<p>The <code>MTU</code> is the largest size a given link layer technology can support for\ndatagram messages. For any link, IPv4 mandates a minimum <code>MTU</code> of 68\noctets, while the recommended <code>MTU</code> for IPv4 is 576 (typically recommended\nas the <code>MTU</code> for dial-up type applications), whether they arrive whole or in\nfragments.</p>\n<p>For IPv6, the minimum <code>MTU</code> is 1280 octets. However, the mandatory minimum\nfragment reassembly buffer size is 1500 octets. The value of 68 octets is\nvery small, since most current link layer technologies, like Ethernet, have a\nminimum <code>MTU</code> of 1500.</p>\n</li>\n</ul>\n<p>It is impossible to know in advance the MTU of each link through which\na packet might travel. Sending a datagram greater than the receiver <code>MTU</code> will\nnot work because the packet will get silently dropped without informing the\nsource that the data did not reach its intended recipient.</p>",
                   "type": "module",
+                  "desc": "<p>The maximum size of an IPv4/v6 datagram depends on the <code>MTU</code>\n(Maximum Transmission Unit) and on the <code>Payload Length</code> field size.</p>\n<ul>\n<li>\n<p>The <code>Payload Length</code> field is 16 bits wide, which means that a normal\npayload cannot exceed 64K octets including the internet header and data\n(65,507 bytes = 65,535 − 8 bytes UDP header − 20 bytes IP header);\nthis is generally true for loopback interfaces, but such long datagram\nmessages are impractical for most hosts and networks.</p>\n</li>\n<li>\n<p>The <code>MTU</code> is the largest size a given link layer technology can support for\ndatagram messages. For any link, IPv4 mandates a minimum <code>MTU</code> of 68\noctets, while the recommended <code>MTU</code> for IPv4 is 576 (typically recommended\nas the <code>MTU</code> for dial-up type applications), whether they arrive whole or in\nfragments.</p>\n<p>For IPv6, the minimum <code>MTU</code> is 1280 octets. However, the mandatory minimum\nfragment reassembly buffer size is 1500 octets. The value of 68 octets is\nvery small, since most current link layer technologies, like Ethernet, have a\nminimum <code>MTU</code> of 1500.</p>\n</li>\n</ul>\n<p>It is impossible to know in advance the MTU of each link through which\na packet might travel. Sending a datagram greater than the receiver <code>MTU</code> will\nnot work because the packet will get silently dropped without informing the\nsource that the data did not reach its intended recipient.</p>",
                   "displayName": "Note about UDP datagram size"
                 }
               ]
             },
             {
               "textRaw": "`socket.setBroadcast(flag)`",
-              "type": "method",
               "name": "setBroadcast",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.6.9"
@@ -778,8 +836,8 @@
             },
             {
               "textRaw": "`socket.setMulticastInterface(multicastInterface)`",
-              "type": "method",
               "name": "setMulticastInterface",
+              "type": "method",
               "meta": {
                 "added": [
                   "v8.6.0"
@@ -797,21 +855,35 @@
                   ]
                 }
               ],
-              "desc": "<p><em>All references to scope in this section are referring to\n<a href=\"https://en.wikipedia.org/wiki/IPv6_address#Scoped_literal_IPv6_addresses\">IPv6 Zone Indexes</a>, which are defined by <a href=\"https://tools.ietf.org/html/rfc4007\">RFC 4007</a>. In string form, an IP\nwith a scope index is written as <code>'IP%scope'</code> where scope is an interface name\nor interface number.</em></p>\n<p>Sets the default outgoing multicast interface of the socket to a chosen\ninterface or back to system interface selection. The <code>multicastInterface</code> must\nbe a valid string representation of an IP from the socket's family.</p>\n<p>For IPv4 sockets, this should be the IP configured for the desired physical\ninterface. All packets sent to multicast on the socket will be sent on the\ninterface determined by the most recent successful use of this call.</p>\n<p>For IPv6 sockets, <code>multicastInterface</code> should include a scope to indicate the\ninterface as in the examples that follow. In IPv6, individual <code>send</code> calls can\nalso use explicit scope in addresses, so only packets sent to a multicast\naddress without specifying an explicit scope are affected by the most recent\nsuccessful use of this call.</p>\n<p>This method throws <code>EBADF</code> if called on an unbound socket.</p>\n<h4>Example: IPv6 outgoing multicast interface</h4>\n<p>On most systems, where scope format uses the interface name:</p>\n<pre><code class=\"language-js\">const socket = dgram.createSocket('udp6');\n\nsocket.bind(1234, () => {\n  socket.setMulticastInterface('::%eth1');\n});\n</code></pre>\n<p>On Windows, where scope format uses an interface number:</p>\n<pre><code class=\"language-js\">const socket = dgram.createSocket('udp6');\n\nsocket.bind(1234, () => {\n  socket.setMulticastInterface('::%2');\n});\n</code></pre>\n<h4>Example: IPv4 outgoing multicast interface</h4>\n<p>All systems use an IP of the host on the desired physical interface:</p>\n<pre><code class=\"language-js\">const socket = dgram.createSocket('udp4');\n\nsocket.bind(1234, () => {\n  socket.setMulticastInterface('10.0.0.2');\n});\n</code></pre>",
+              "desc": "<p><em>All references to scope in this section are referring to\n<a href=\"https://en.wikipedia.org/wiki/IPv6_address#Scoped_literal_IPv6_addresses\">IPv6 Zone Indexes</a>, which are defined by <a href=\"https://tools.ietf.org/html/rfc4007\">RFC 4007</a>. In string form, an IP\nwith a scope index is written as <code>'IP%scope'</code> where scope is an interface name\nor interface number.</em></p>\n<p>Sets the default outgoing multicast interface of the socket to a chosen\ninterface or back to system interface selection. The <code>multicastInterface</code> must\nbe a valid string representation of an IP from the socket's family.</p>\n<p>For IPv4 sockets, this should be the IP configured for the desired physical\ninterface. All packets sent to multicast on the socket will be sent on the\ninterface determined by the most recent successful use of this call.</p>\n<p>For IPv6 sockets, <code>multicastInterface</code> should include a scope to indicate the\ninterface as in the examples that follow. In IPv6, individual <code>send</code> calls can\nalso use explicit scope in addresses, so only packets sent to a multicast\naddress without specifying an explicit scope are affected by the most recent\nsuccessful use of this call.</p>\n<p>This method throws <code>EBADF</code> if called on an unbound socket.</p>",
               "modules": [
+                {
+                  "textRaw": "Example: IPv6 outgoing multicast interface",
+                  "name": "example:_ipv6_outgoing_multicast_interface",
+                  "type": "module",
+                  "desc": "<p>On most systems, where scope format uses the interface name:</p>\n<pre><code class=\"language-js\">const socket = dgram.createSocket('udp6');\n\nsocket.bind(1234, () => {\n  socket.setMulticastInterface('::%eth1');\n});\n</code></pre>\n<p>On Windows, where scope format uses an interface number:</p>\n<pre><code class=\"language-js\">const socket = dgram.createSocket('udp6');\n\nsocket.bind(1234, () => {\n  socket.setMulticastInterface('::%2');\n});\n</code></pre>",
+                  "displayName": "Example: IPv6 outgoing multicast interface"
+                },
+                {
+                  "textRaw": "Example: IPv4 outgoing multicast interface",
+                  "name": "example:_ipv4_outgoing_multicast_interface",
+                  "type": "module",
+                  "desc": "<p>All systems use an IP of the host on the desired physical interface:</p>\n<pre><code class=\"language-js\">const socket = dgram.createSocket('udp4');\n\nsocket.bind(1234, () => {\n  socket.setMulticastInterface('10.0.0.2');\n});\n</code></pre>",
+                  "displayName": "Example: IPv4 outgoing multicast interface"
+                },
                 {
                   "textRaw": "Call results",
                   "name": "call_results",
-                  "desc": "<p>A call on a socket that is not ready to send or no longer open may throw a <em>Not\nrunning</em> <a href=\"errors.html#class-error\"><code>Error</code></a>.</p>\n<p>If <code>multicastInterface</code> can not be parsed into an IP then an <em>EINVAL</em>\n<a href=\"errors.html#class-systemerror\"><code>System Error</code></a> is thrown.</p>\n<p>On IPv4, if <code>multicastInterface</code> is a valid address but does not match any\ninterface, or if the address does not match the family then\na <a href=\"errors.html#class-systemerror\"><code>System Error</code></a> such as <code>EADDRNOTAVAIL</code> or <code>EPROTONOSUP</code> is thrown.</p>\n<p>On IPv6, most errors with specifying or omitting scope will result in the socket\ncontinuing to use (or returning to) the system's default interface selection.</p>\n<p>A socket's address family's ANY address (IPv4 <code>'0.0.0.0'</code> or IPv6 <code>'::'</code>) can be\nused to return control of the sockets default outgoing interface to the system\nfor future multicast packets.</p>",
                   "type": "module",
+                  "desc": "<p>A call on a socket that is not ready to send or no longer open may throw a <em>Not\nrunning</em> <a href=\"errors.html#class-error\"><code>Error</code></a>.</p>\n<p>If <code>multicastInterface</code> cannot be parsed into an IP then an <em>EINVAL</em>\n<a href=\"errors.html#class-systemerror\"><code>System Error</code></a> is thrown.</p>\n<p>On IPv4, if <code>multicastInterface</code> is a valid address but does not match any\ninterface, or if the address does not match the family then\na <a href=\"errors.html#class-systemerror\"><code>System Error</code></a> such as <code>EADDRNOTAVAIL</code> or <code>EPROTONOSUP</code> is thrown.</p>\n<p>On IPv6, most errors with specifying or omitting scope will result in the socket\ncontinuing to use (or returning to) the system's default interface selection.</p>\n<p>A socket's address family's ANY address (IPv4 <code>'0.0.0.0'</code> or IPv6 <code>'::'</code>) can be\nused to return control of the sockets default outgoing interface to the system\nfor future multicast packets.</p>",
                   "displayName": "Call results"
                 }
               ]
             },
             {
               "textRaw": "`socket.setMulticastLoopback(flag)`",
-              "type": "method",
               "name": "setMulticastLoopback",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.3.8"
@@ -833,8 +905,8 @@
             },
             {
               "textRaw": "`socket.setMulticastTTL(ttl)`",
-              "type": "method",
               "name": "setMulticastTTL",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.3.8"
@@ -856,8 +928,8 @@
             },
             {
               "textRaw": "`socket.setRecvBufferSize(size)`",
-              "type": "method",
               "name": "setRecvBufferSize",
+              "type": "method",
               "meta": {
                 "added": [
                   "v8.7.0"
@@ -879,8 +951,8 @@
             },
             {
               "textRaw": "`socket.setSendBufferSize(size)`",
-              "type": "method",
               "name": "setSendBufferSize",
+              "type": "method",
               "meta": {
                 "added": [
                   "v8.7.0"
@@ -902,8 +974,8 @@
             },
             {
               "textRaw": "`socket.setTTL(ttl)`",
-              "type": "method",
               "name": "setTTL",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.1.101"
@@ -925,8 +997,8 @@
             },
             {
               "textRaw": "`socket.unref()`",
-              "type": "method",
               "name": "unref",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.9.1"
@@ -935,12 +1007,12 @@
               },
               "signatures": [
                 {
+                  "params": [],
                   "return": {
                     "textRaw": "Returns: {dgram.Socket}",
                     "name": "return",
                     "type": "dgram.Socket"
-                  },
-                  "params": []
+                  }
                 }
               ],
               "desc": "<p>By default, binding a socket will cause it to block the Node.js process from\nexiting as long as the socket is open. The <code>socket.unref()</code> method can be used\nto exclude the socket from the reference counting that keeps the Node.js\nprocess active, allowing the process to exit even if the socket is still\nlistening.</p>\n<p>Calling <code>socket.unref()</code> multiple times will have no additional effect.</p>\n<p>The <code>socket.unref()</code> method returns a reference to the socket so calls can be\nchained.</p>"
@@ -952,11 +1024,12 @@
         {
           "textRaw": "`node:dgram` module functions",
           "name": "`node:dgram`_module_functions",
+          "type": "module",
           "methods": [
             {
               "textRaw": "`dgram.createSocket(options[, callback])`",
-              "type": "method",
               "name": "createSocket",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.11.13"
@@ -994,11 +1067,6 @@
               },
               "signatures": [
                 {
-                  "return": {
-                    "textRaw": "Returns: {dgram.Socket}",
-                    "name": "return",
-                    "type": "dgram.Socket"
-                  },
                   "params": [
                     {
                       "textRaw": "`options` {Object} Available options are:",
@@ -1013,18 +1081,18 @@
                           "desc": "The family of socket. Must be either `'udp4'` or `'udp6'`. Required."
                         },
                         {
-                          "textRaw": "`reuseAddr` {boolean} When `true` [`socket.bind()`][] will reuse the address, even if another process has already bound a socket on it, but only one socket can receive the data. **Default:** `false`.",
+                          "textRaw": "`reuseAddr` {boolean} When `true` `socket.bind()` will reuse the address, even if another process has already bound a socket on it, but only one socket can receive the data. **Default:** `false`.",
                           "name": "reuseAddr",
                           "type": "boolean",
                           "default": "`false`",
-                          "desc": "When `true` [`socket.bind()`][] will reuse the address, even if another process has already bound a socket on it, but only one socket can receive the data."
+                          "desc": "When `true` `socket.bind()` will reuse the address, even if another process has already bound a socket on it, but only one socket can receive the data."
                         },
                         {
-                          "textRaw": "`reusePort` {boolean} When `true` [`socket.bind()`][] will reuse the port, even if another process has already bound a socket on it. Incoming datagrams are distributed to listening sockets. The option is available only on some platforms, such as Linux 3.9+, DragonFlyBSD 3.6+, FreeBSD 12.0+, Solaris 11.4, and AIX 7.2.5+. On unsupported platforms, this option raises an error when the socket is bound. **Default:** `false`.",
+                          "textRaw": "`reusePort` {boolean} When `true` `socket.bind()` will reuse the port, even if another process has already bound a socket on it. Incoming datagrams are distributed to listening sockets. The option is available only on some platforms, such as Linux 3.9+, DragonFlyBSD 3.6+, FreeBSD 12.0+, Solaris 11.4, and AIX 7.2.5+. On unsupported platforms, this option raises an error when the socket is bound. **Default:** `false`.",
                           "name": "reusePort",
                           "type": "boolean",
                           "default": "`false`",
-                          "desc": "When `true` [`socket.bind()`][] will reuse the port, even if another process has already bound a socket on it. Incoming datagrams are distributed to listening sockets. The option is available only on some platforms, such as Linux 3.9+, DragonFlyBSD 3.6+, FreeBSD 12.0+, Solaris 11.4, and AIX 7.2.5+. On unsupported platforms, this option raises an error when the socket is bound."
+                          "desc": "When `true` `socket.bind()` will reuse the port, even if another process has already bound a socket on it. Incoming datagrams are distributed to listening sockets. The option is available only on some platforms, such as Linux 3.9+, DragonFlyBSD 3.6+, FreeBSD 12.0+, Solaris 11.4, and AIX 7.2.5+. On unsupported platforms, this option raises an error when the socket is bound."
                         },
                         {
                           "textRaw": "`ipv6Only` {boolean} Setting `ipv6Only` to `true` will disable dual-stack support, i.e., binding to address `::` won't make `0.0.0.0` be bound. **Default:** `false`.",
@@ -1046,10 +1114,10 @@
                           "desc": "Sets the `SO_SNDBUF` socket value."
                         },
                         {
-                          "textRaw": "`lookup` {Function} Custom lookup function. **Default:** [`dns.lookup()`][]. When the default is used, a literal IP address of the socket's family resolves to itself without calling [`dns.lookup()`][].",
+                          "textRaw": "`lookup` {Function} Custom lookup function. **Default:** `dns.lookup()`. When the default is used, a literal IP address of the socket's family resolves to itself without calling `dns.lookup()`.",
                           "name": "lookup",
                           "type": "Function",
-                          "default": "[`dns.lookup()`][]. When the default is used, a literal IP address of the socket's family resolves to itself without calling [`dns.lookup()`][]",
+                          "default": "`dns.lookup()`. When the default is used, a literal IP address of the socket's family resolves to itself without calling `dns.lookup()`",
                           "desc": "Custom lookup function."
                         },
                         {
@@ -1076,17 +1144,23 @@
                       "textRaw": "`callback` {Function} Attached as a listener for `'message'` events. Optional.",
                       "name": "callback",
                       "type": "Function",
-                      "desc": "Attached as a listener for `'message'` events. Optional."
+                      "desc": "Attached as a listener for `'message'` events. Optional.",
+                      "optional": true
                     }
-                  ]
+                  ],
+                  "return": {
+                    "textRaw": "Returns: {dgram.Socket}",
+                    "name": "return",
+                    "type": "dgram.Socket"
+                  }
                 }
               ],
               "desc": "<p>Creates a <code>dgram.Socket</code> object. Once the socket is created, calling\n<a href=\"#socketbindport-address-callback\"><code>socket.bind()</code></a> will instruct the socket to begin listening for datagram\nmessages. When <code>address</code> and <code>port</code> are not passed to <a href=\"#socketbindport-address-callback\"><code>socket.bind()</code></a> the\nmethod will bind the socket to the \"all interfaces\" address on a random port\n(it does the right thing for both <code>udp4</code> and <code>udp6</code> sockets). The bound address\nand port can be retrieved using <a href=\"#socketaddress\"><code>socket.address().address</code></a> and\n<a href=\"#socketaddress\"><code>socket.address().port</code></a>.</p>\n<p>If the <code>signal</code> option is enabled, calling <code>.abort()</code> on the corresponding\n<code>AbortController</code> is similar to calling <code>.close()</code> on the socket:</p>\n<pre><code class=\"language-js\">const controller = new AbortController();\nconst { signal } = controller;\nconst server = dgram.createSocket({ type: 'udp4', signal });\nserver.on('message', (msg, rinfo) => {\n  console.log(`server got: ${msg} from ${rinfo.address}:${rinfo.port}`);\n});\n// Later, when you want to close the server.\ncontroller.abort();\n</code></pre>"
             },
             {
               "textRaw": "`dgram.createSocket(type[, callback])`",
-              "type": "method",
               "name": "createSocket",
+              "type": "method",
               "meta": {
                 "added": [
                   "v0.1.99"
@@ -1095,11 +1169,6 @@
               },
               "signatures": [
                 {
-                  "return": {
-                    "textRaw": "Returns: {dgram.Socket}",
-                    "name": "return",
-                    "type": "dgram.Socket"
-                  },
                   "params": [
                     {
                       "textRaw": "`type` {string} Either `'udp4'` or `'udp6'`.",
@@ -1111,20 +1180,24 @@
                       "textRaw": "`callback` {Function} Attached as a listener to `'message'` events.",
                       "name": "callback",
                       "type": "Function",
-                      "desc": "Attached as a listener to `'message'` events."
+                      "desc": "Attached as a listener to `'message'` events.",
+                      "optional": true
                     }
-                  ]
+                  ],
+                  "return": {
+                    "textRaw": "Returns: {dgram.Socket}",
+                    "name": "return",
+                    "type": "dgram.Socket"
+                  }
                 }
               ],
               "desc": "<p>Creates a <code>dgram.Socket</code> object of the specified <code>type</code>.</p>\n<p>Once the socket is created, calling <a href=\"#socketbindport-address-callback\"><code>socket.bind()</code></a> will instruct the\nsocket to begin listening for datagram messages. When <code>address</code> and <code>port</code> are\nnot passed to <a href=\"#socketbindport-address-callback\"><code>socket.bind()</code></a> the method will bind the socket to the \"all\ninterfaces\" address on a random port (it does the right thing for both <code>udp4</code>\nand <code>udp6</code> sockets). The bound address and port can be retrieved using\n<a href=\"#socketaddress\"><code>socket.address().address</code></a> and <a href=\"#socketaddress\"><code>socket.address().port</code></a>.</p>"
             }
           ],
-          "type": "module",
           "displayName": "`node:dgram` module functions"
         }
       ],
-      "type": "module",
-      "displayName": "dgram"
+      "displayName": "UDP/datagram sockets"
     }
   ]
 }

@@ -610,22 +610,6 @@ test(function test_lookup_ip_promise(done) {
 });
 
 
-test(async function test_lookup_null_all(done) {
-  assert.deepStrictEqual(await dnsPromises.lookup(null, { all: true }), []);
-
-  const req = dns.lookup(null, {
-    all: true,
-  }, common.mustSucceed((ips) => {
-    assert.ok(Array.isArray(ips));
-    assert.strictEqual(ips.length, 0);
-
-    done();
-  }));
-
-  checkWrap(req);
-});
-
-
 test(async function test_lookup_all_mixed(done) {
   function validateResult(result) {
     assert.ok(Array.isArray(result));

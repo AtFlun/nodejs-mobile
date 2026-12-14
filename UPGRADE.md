@@ -622,6 +622,113 @@ grep -n 'TryHandleSignal\|g_is_trap_handler_enabled = \|#include <signal.h>' \
 1. `grep -n 'V8_TRAP_HANDLER_SUPPORTED' deps/v8/src/trap-handler/trap-handler.h`;确认 x64 Linux 分支是否为 false;
 2. `grep -n 'RegisterDefaultTrapHandler' deps/v8/src/trap-handler/handler-outside.cc`;确认调用行已替换;
 3. `grep -n 'TryHandleSignal' deps/v8/src/trap-handler/handler-outside.cc`;确认桩在 namespace 内、未被 `#if` 包裹;
+---
+
+### 4.20 v26 专属补丁(实测)
+
+v26 相对 v24 新增的源码修改;v24 已有的 4.4–4.19 在 v26 中仍需按 4.0 索引逐项判断;
+
+#### 4.20.1 NDK r27 libc++ 缺 std::atomic_ref
+
+**现象**:V8 14.x 多处使用 `std::atomic_ref<T>`,NDK r27 的 libc++ 未实现该符号,报
+`no member named 'atomic_ref' in namespace 'std'`;
+
+**根因**:NDK r27/r28 的 libc++ 未实现 C++20 的 `std::atomic_ref`,`__cpp_lib_atomic_ref` 未定义;
+
+**修复**:
+
+1. 新增 `deps/v8/include/cppgc/atomic-ref-android.h`,用 clang `__atomic_*` 内置函数实现 polyfill;
+   须含 `required_alignment`(`static constexpr size_t required_alignment = alignof(T);`)与单
+   `memory_order` 重载(`compare_exchange_weak/strong(expected, desired, order)`),缺一即编译失败;
+2. `deps/v8/src/base/atomicops.h` 与 `deps/v8/include/cppgc/allocation.h` 均 include 该头文件;
+3. `deps/v8/src/base/memcopy.h` 等 6 个文件补 `#include "src/base/atomicops.h"`;
+
+#### 4.20.2 simdutf 原子 Base64 API
+
+**现象**:`simdutf::atomic_base64_to_binary_safe` / `atomic_binary_to_base64` 未声明,
+`builtins-typed-array.cc` 报错;
+
+**根因**:simdutf 的原子 API 需 `SIMDUTF_ATOMIC_REF` 宏开启;该宏只作用于 simdutf 库本身,
+调用方 `v8_base_without_compiler` 看不到声明;
+
+**修复**:`tools/v8_gypfiles/simdutf.gyp` 与 `tools/v8_gypfiles/v8.gyp` 的
+`v8_base_without_compiler` 两处均加:
+
+```
+'defines': ['SIMDUTF_ATOMIC_REF=1'],
+'cflags': ['-include', 'cppgc/atomic-ref-android.h'],
+'cflags_cc': ['-std=gnu++20'],
+'include_dirs': ['../../deps/v8/include'],
+```
+
+`-std=gnu++20` 不能用 `-std=c++20`:后者禁用 `##__VA_ARGS__` 扩展,`interface-descriptors.h` 会报错;
+
+#### 4.20.3 Clang 18 对 consteval 的缺陷
+
+**现象**:`deps/v8/src/regexp/regexp-bytecodes-inl.h` 中 `static consteval` 成员函数报
+`cannot take address of consteval function outside of immediate invocation`;
+
+**根因**:Clang 18 对 lambda 内 `consteval` 的处理有缺陷,Clang 19 已修复;
+
+**修复**:该文件第 177、178、181、184、193 行的 `static consteval` 改为 `static constexpr`;
+保留第 77、106 行的两个顶层 `consteval` 不动;
+
+#### 4.20.4 wasm-shuffle-reducer 的 CTAD
+
+**现象**:`wasm::SimdShuffle::ShuffleArray shuffle_bytes;` 报
+`alias template requires template arguments; argument deduction only allowed for class templates`;
+
+**根因**:`ShuffleArray` 是别名模板(`using ShuffleArray = std::array<uint8_t, N>;`),
+Clang 18 不允许对别名模板做推导;
+
+**修复**:`deps/v8/src/compiler/turboshaft/wasm-shuffle-reducer.cc` 第 464 行改为
+`wasm::SimdShuffle::ShuffleArray<kSimd128Size> shuffle_bytes;`;
+`kSimd128Size` 在 `v8::internal` 命名空间,**不能加 `wasm::` 前缀**;
+
+#### 4.20.5 zlib 的 neon 头路径与 cpu-features.c
+
+**现象 1**:`deps/zlib/slide_hash_simd.h` 报 `arm_neon.h: No such file or directory`;
+**修复 1**:`deps/zlib/zlib.gyp` 的 `zlib` target 的 `include_dirs` 加 NDK Clang 的 include 目录
+(实测为 `toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/include`);
+
+**现象 2**:`android_getCpuFeatures` 未定义,链接 `openssl-cli` 时失败;
+**修复 2**:`deps/zlib/zlib.gyp` 的 `zlib` target 的 `sources` 加 `'cpu-features.c'`;
+`node.gyp` 的 libnode target **不**加 `deps/zlib/cpu-features.c`(否则与 zlib 静态库重复定义);
+
+#### 4.20.6 v26 相对 v24 的其它实测差异
+
+| 项目 | v24 | v26 |
+| --- | --- | --- |
+| `NODE_MODULE_VERSION` | 137 | 147,原生模块必须重编 |
+| `Module._load` 位置 | 约 1341 | 1341,签名 `internalOptions` |
+| `trap-handler.h` 架构判断块 | 需整体替换 | 仍需替换,块内多了 Loong64/RISCV64 分支 |
+| `handles.h` clang 17 断言 | 需注释 | 上游已移除,无需处理 |
+| `simulator-arm64.cc` 桩函数 | 需追加 | 被 `V8_TRAP_HANDLER_SUPPORTED` 条件包裹,patch 后不需要 |
+| `handler-outside.cc` | 需 sed 替换 | `!V8_TRAP_HANDLER_SUPPORTED` 分支已 `return false`,无需 sed |
+| `android_configure.py` 的 `android_ndk_path` | 需添加 | 已内置,无需处理 |
+| `android-configure` 的 Python 3.14 | 需添加 | 已内置 `(3, 14)`,无需处理 |
+| `node.gyp` Android 条件块 | 需新增 | 仍需新增,位于 libnode target 的 conditions 首项 |
+| `deps/zlib` include_dirs | 需添加 | 仍需添加 |
+| `lib/internal/modules/cjs/loader.js` | 需插入 | 仍需插入,签名 `internalOptions` |
+
+#### 4.20.7 判定
+
+按 4.0 索引逐项判断:
+
+- 4.4 Python 3.14:`android-configure` 已内置,无需改;
+- 4.5 `android_ndk_path`:`android_configure.py` 已内置,无需改;
+- 4.6 full-icu:仍需应用;
+- 4.7 cpu-features:仍需应用,但加到 `zlib.gyp` 而非 `node.gyp`(见 4.20.5);
+- 4.8 `node.gyp`:仍需应用;
+- 4.9 `trap-handler.h`:仍需应用,但 patch 内容需重写(见 4.20.1);
+- 4.10 `handles.h`:上游已移除,无需应用;
+- 4.11 `common.gypi`:确认不含 `ANDROID_CPU_FEATURES`,无需改;
+- 4.12 V8 源文件:`simulator-arm64.cc` 桩与 `handler-outside.cc` 的 sed 均不需要(见 4.20.6);
+- 4.13 `loader.js`:仍需应用,签名 `internalOptions`;
+- 4.14–4.18:通用步骤,直接复用;
+- 4.19 host 工具链接约束:v26 中已通过 `!V8_TRAP_HANDLER_SUPPORTED` 分支解决,无需额外修改;
+
+v26 新增:v26 专属补丁 4.20.1–4.20.5;
 
 ---
 
@@ -984,11 +1091,11 @@ git apply patches/nodejs-mobile-v22-rn-bridge.patch
 ### 10.2 需要固化的补丁列表
 
 - `android-configure`
-  - 修改内容:支持 Python 3.14
+  - 修改内容:支持 Python 3.14;v26 已内置 `(3, 14)`,无需改
   - 修改阶段:编译前
   - 谁做:编译者
 - `android_configure.py`
-  - 修改内容:添加 `android_ndk_path`
+  - 修改内容:添加 `android_ndk_path`;v26 已内置,无需改
   - 修改阶段:编译前
   - 谁做:编译者
 - `android_configure.py`
@@ -1027,6 +1134,38 @@ git apply patches/nodejs-mobile-v22-rn-bridge.patch
   - 修改内容:Windows 支持、Gradle 9.0、ABI 限制
   - 修改阶段:替换 libnode 后
   - 谁做:**CLI 自动**(`install.js`)
+- `deps/v8/include/cppgc/atomic-ref-android.h`
+  - 修改内容:**新增文件**;`std::atomic_ref` 的 clang `__atomic_*` polyfill,含 `required_alignment` 与单 `memory_order` 重载
+  - 修改阶段:编译前
+  - 谁做:编译者
+- `deps/v8/include/cppgc/allocation.h`
+  - 修改内容:include `cppgc/atomic-ref-android.h`
+  - 修改阶段:编译前
+  - 谁做:编译者
+- `deps/v8/src/base/atomicops.h`
+  - 修改内容:include `cppgc/atomic-ref-android.h`;`memcopy.h` 等 6 个文件补 `#include "src/base/atomicops.h"`
+  - 修改阶段:编译前
+  - 谁做:编译者
+- `tools/v8_gypfiles/simdutf.gyp`
+  - 修改内容:`SIMDUTF_ATOMIC_REF=1`、`-std=gnu++20`、`-include cppgc/atomic-ref-android.h`、include `deps/v8/include`
+  - 修改阶段:编译前
+  - 谁做:编译者
+- `tools/v8_gypfiles/v8.gyp`
+  - 修改内容:同上四项,加在 `v8_base_without_compiler` target
+  - 修改阶段:编译前
+  - 谁做:编译者
+- `deps/v8/src/regexp/regexp-bytecodes-inl.h`
+  - 修改内容:5 处 `static consteval` 改 `static constexpr`(Clang 18 缺陷);保留两个顶层 `consteval`
+  - 修改阶段:编译前
+  - 谁做:编译者
+- `deps/v8/src/compiler/turboshaft/wasm-shuffle-reducer.cc`
+  - 修改内容:`ShuffleArray` 显式模板参数 `ShuffleArray<kSimd128Size>`(不带 `wasm::` 前缀)
+  - 修改阶段:编译前
+  - 谁做:编译者
+- `deps/zlib/zlib.gyp`
+  - 修改内容:`zlib` target 的 `sources` 加 `cpu-features.c`;`include_dirs` 加 NDK Clang 的 include 目录(含 `arm_neon.h`)
+  - 修改阶段:编译前
+  - 谁做:编译者
 
 > 采用整目录替换(`libnode.zip`)时,**不再需要对插件头文件(`v8-exception.h`、`v8-persistent-handle.h`)做补丁**,因为官方 v22
   headers 本身就是正确的 ABI;
@@ -1083,6 +1222,23 @@ git apply patches/nodejs-mobile-v22-rn-bridge.patch
 
 10. **v24 原生模块**:`NODE_MODULE_VERSION` 为 137;带 C++ 代码的包需以 `-std=c++20` 重编,纯 JS 项目不受影响;
 
+11. **NDK r27 libc++ 缺 `std::atomic_ref`**:V8 14.x 多处使用;确认 `deps/v8/include/cppgc/atomic-ref-android.h`
+    存在且含 `required_alignment` 与单 `memory_order` 重载;见 4.20.1;
+
+12. **simdutf 原子 Base64 API**:确认 `simdutf.gyp` 与 `v8.gyp` 的 `v8_base_without_compiler` 均含
+    `SIMDUTF_ATOMIC_REF=1`、`-std=gnu++20`、`-include cppgc/atomic-ref-android.h`;见 4.20.2;
+
+13. **Clang 18 的 `consteval` 缺陷**:`regexp-bytecodes-inl.h` 中 `static consteval` 成员函数需改
+    `static constexpr`;保留两个顶层 `consteval`;见 4.20.3;
+
+14. **别名模板 CTAD**:`wasm-shuffle-reducer.cc` 中 `ShuffleArray` 需显式模板参数,
+    `kSimd128Size` 不带 `wasm::` 前缀;见 4.20.4;
+
+15. **zlib 的 neon 路径**:NDK r27 的 `arm_neon.h` 在 `lib/clang/<版本>/include` 下(无 `64`、无小版本子目录),
+    需加到 `zlib.gyp` 的 `include_dirs`;`cpu-features.c` 也加在 `zlib.gyp` 而非 `node.gyp`;见 4.20.5;
+
+16. **v26 原生模块**:`NODE_MODULE_VERSION` 为 147;带 C++ 代码的包需重编,编译标准与 v24 相同(`-std=c++20`);
+
 ### 10.5 长期优化方向
 
 **当前方案**:发布完整 `libnode.zip`,用户下载后直接替换整个 `libnode/` 目录;
@@ -1096,7 +1252,7 @@ git apply patches/nodejs-mobile-v22-rn-bridge.patch
 
 ## 十一、总结
 
-本指南基于实际成功升级过程编写,涵盖 v18→v22→v24 的完整路径;关键点:
+本指南基于实际成功升级过程编写,涵盖 v18→v22→v24→v26 的完整路径;关键点:
 
 1. 保留 nodejs-mobile 特有文件;
 2. 修改构建配置以支持 Python 3.14;
@@ -1115,11 +1271,12 @@ git apply patches/nodejs-mobile-v22-rn-bridge.patch
 15. **官方源码包与 headers 包解压后目录同名**,必须先解压 headers 并改名(`node-v22.23.2-headers/`),避免与源码目录冲突;
 16. 将补丁固化,每次升级重新应用,并按 10.4 节清单逐项检查;
 17. v24 的 host 工具链接约束(4.19)是相对 v22 唯一新增的源码修改;其余补丁相同;
+18. v26 新增:NDK r27 libc++ 缺 `std::atomic_ref`(4.20.1)、simdutf 原子 Base64 API(4.20.2)、
+    Clang 18 的 `consteval` 缺陷(4.20.3)、别名模板 CTAD(4.20.4)、zlib 的 neon 路径(4.20.5);
 
 ---
 
-**文档版本**:17.0(9.15 + 9.16 合并为一条"CLI 已自动"提示;10.2 表格新增"谁做"列,标注 `rn-bridge.cpp` / `build.gradle` 为
-CLI 自动)
+**文档版本**:18.0(新增 4.20 v26 专属补丁;10.2 补 v26 条目;10.4 补第 11–16 条;总结补 v26 条目)
 v24 增补:4.19、10.2/10.4/11 章对应条目;备份目录改为 `nodejs-mobile-v22/`;
-**最后更新**:2026-11-20
+**最后更新**:2026-12-05
 **作者**:根据实际升级过程整理

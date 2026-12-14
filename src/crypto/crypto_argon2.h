@@ -22,7 +22,6 @@ namespace node::crypto {
 // at least 16 bytes in length.
 
 struct Argon2Config final : public MemoryRetainer {
-  CryptoJobMode mode;
   KeyObjectData key;
   ByteSource pass;
   ByteSource salt;
@@ -61,7 +60,8 @@ struct Argon2Traits final {
   static bool DeriveBits(Environment* env,
                          const Argon2Config& config,
                          ByteSource* out,
-                         CryptoJobMode mode);
+                         CryptoJobMode mode,
+                         CryptoErrorStore* errors);
 
   static v8::MaybeLocal<v8::Value> EncodeOutput(Environment* env,
                                                 const Argon2Config& config,

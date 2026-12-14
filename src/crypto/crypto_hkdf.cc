@@ -1,6 +1,7 @@
 #include "crypto/crypto_hkdf.h"
 #include "async_wrap-inl.h"
 #include "base_object-inl.h"
+#include "crypto/crypto_hash.h"
 #include "crypto/crypto_keys.h"
 #include "env-inl.h"
 #include "memory_tracker-inl.h"
@@ -9,7 +10,6 @@
 
 namespace node {
 
-using ncrypto::Digest;
 using v8::FunctionCallbackInfo;
 using v8::JustVoid;
 using v8::Maybe;
@@ -20,8 +20,7 @@ using v8::Value;
 
 namespace crypto {
 HKDFConfig::HKDFConfig(HKDFConfig&& other) noexcept
-    : mode(other.mode),
-      length(other.length),
+    : length(other.length),
       digest(other.digest),
       key(std::move(other.key)),
       key_data(std::move(other.key_data)),
@@ -47,8 +46,6 @@ Maybe<void> HKDFTraits::AdditionalConfig(
     HKDFConfig* params) {
   Environment* env = Environment::GetCurrent(args);
 
-  params->mode = mode;
-
   CHECK(args[offset]->IsString());  // Hash
   CHECK(KeyObjectHandle::HasInstance(env, args[offset + 1]) ||
         IsAnyBufferSource(args[offset + 1]));  // Key
@@ -57,7 +54,7 @@ Maybe<void> HKDFTraits::AdditionalConfig(
   CHECK(args[offset + 4]->IsUint32());  // Length
 
   Utf8Value hash(env->isolate(), args[offset]);
-  params->digest = Digest::FromName(*hash);
+  params->digest = GetDigestForJob(env, mode, *hash);
   if (!params->digest) [[unlikely]] {
     THROW_ERR_CRYPTO_INVALID_DIGEST(env, "Invalid digest: %s", hash);
     return Nothing<void>();
@@ -108,7 +105,8 @@ Maybe<void> HKDFTraits::AdditionalConfig(
 bool HKDFTraits::DeriveBits(Environment* env,
                             const HKDFConfig& params,
                             ByteSource* out,
-                            CryptoJobMode mode) {
+                            CryptoJobMode mode,
+                            CryptoErrorStore* errors) {
   const ncrypto::Buffer<const unsigned char> key_data{
       .data = params.key ? reinterpret_cast<const unsigned char*>(
                                params.key.GetSymmetricKey())
@@ -128,7 +126,11 @@ bool HKDFTraits::DeriveBits(Environment* env,
                               .len = params.salt.size(),
                           },
                           params.length);
-  if (!dp) return false;
+  if (!dp) {
+    errors->Capture();
+    errors->Insert(NodeCryptoError::HKDF_FAILED);
+    return false;
+  }
 
   DCHECK(!dp.isSecure());
   *out = ByteSource::Allocated(dp.release());
@@ -136,13 +138,12 @@ bool HKDFTraits::DeriveBits(Environment* env,
 }
 
 void HKDFConfig::MemoryInfo(MemoryTracker* tracker) const {
-  if (key) tracker->TrackField("key", key);
-  // If the job is sync, then the HKDFConfig does not own the data
-  if (IsCryptoJobAsync(mode)) {
-    if (!key) tracker->TrackFieldWithSize("key", key_data.size());
-    tracker->TrackFieldWithSize("salt", salt.size());
-    tracker->TrackFieldWithSize("info", info.size());
-  }
+  if (key)
+    tracker->TrackField("key", key);
+  else
+    tracker->TraitTrackInline(key_data, "key");
+  tracker->TraitTrackInline(salt, "salt");
+  tracker->TraitTrackInline(info, "info");
 }
 
 }  // namespace crypto

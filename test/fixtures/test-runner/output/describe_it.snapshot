@@ -439,7 +439,6 @@ not ok 50 - callback called twice
   code: 'ERR_TEST_FAILURE'
   stack: |-
     TestContext.<anonymous> (<project-root>/test/fixtures/test-runner/output/describe_it.js:255:3)
-    <node-internal-frames>
   ...
 # Subtest: callback called twice in different ticks
 ok 51 - callback called twice in different ticks
@@ -659,6 +658,7 @@ not ok 60 - timeouts
       code: 'ERR_TEST_FAILURE'
       stack: |-
         Object.<anonymous> (<project-root>/test/fixtures/test-runner/output/describe_it.js:372:50)
+        <node-internal-frames>
       ...
     1..2
 not ok 61 - successful thenable
@@ -681,6 +681,7 @@ not ok 62 - rejected thenable
   code: 'ERR_TEST_FAILURE'
   stack: |-
     Object.<anonymous> (<project-root>/test/fixtures/test-runner/output/describe_it.js:393:48)
+    <node-internal-frames>
   ...
 # Subtest: async describe function
     # Subtest: it inside describe 1

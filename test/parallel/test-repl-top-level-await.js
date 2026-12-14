@@ -51,9 +51,13 @@ const testMe = repl.start({
   prompt: PROMPT,
   stream: putIn,
   terminal: true,
-  useColors: true,
+  // Keep syntax highlighting out of these transcript assertions.
+  // Preview and result colors are enabled after readline is initialized.
+  useColors: false,
   breakEvalOnSigint: true
 });
+testMe.useColors = true;
+testMe.writer.options.colors = true;
 
 function runAndWait(cmds) {
   const promise = putIn.wait();
@@ -180,7 +184,7 @@ async function ordinaryTests() {
     ['k', '234'],
     ['const k = await Promise.resolve(345)', "Uncaught SyntaxError: Identifier 'k' has already been declared"],
     // Regression test for https://github.com/nodejs/node/issues/43777.
-    ['await Promise.resolve(123), Promise.resolve(456)', 'Promise {', { line: 0 }],
+    ['await Promise.resolve(123), Promise.resolve(456)', 'Promise { 456 }'],
     ['await Promise.resolve(123), await Promise.resolve(456)', '456'],
     ['await (Promise.resolve(123), Promise.resolve(456))', '456'],
   ];

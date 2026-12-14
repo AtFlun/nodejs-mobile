@@ -1,6 +1,7 @@
 #include "crypto/crypto_pbkdf2.h"
 #include "async_wrap-inl.h"
 #include "base_object-inl.h"
+#include "crypto/crypto_hash.h"
 #include "crypto/crypto_keys.h"
 #include "crypto/crypto_util.h"
 #include "env-inl.h"
@@ -11,7 +12,6 @@
 
 namespace node {
 
-using ncrypto::Digest;
 using v8::FunctionCallbackInfo;
 using v8::Int32;
 using v8::JustVoid;
@@ -22,8 +22,7 @@ using v8::Value;
 
 namespace crypto {
 PBKDF2Config::PBKDF2Config(PBKDF2Config&& other) noexcept
-    : mode(other.mode),
-      key(std::move(other.key)),
+    : key(std::move(other.key)),
       pass(std::move(other.pass)),
       salt(std::move(other.salt)),
       iterations(other.iterations),
@@ -37,12 +36,11 @@ PBKDF2Config& PBKDF2Config::operator=(PBKDF2Config&& other) noexcept {
 }
 
 void PBKDF2Config::MemoryInfo(MemoryTracker* tracker) const {
-  // If the job is sync, PBKDF2Config does not own the data.
-  if (key) tracker->TrackField("key", key);
-  if (IsCryptoJobAsync(mode)) {
-    if (!key) tracker->TrackFieldWithSize("pass", pass.size());
-    tracker->TrackFieldWithSize("salt", salt.size());
-  }
+  if (key)
+    tracker->TrackField("key", key);
+  else
+    tracker->TraitTrackInline(pass, "pass");
+  tracker->TraitTrackInline(salt, "salt");
 }
 
 MaybeLocal<Value> PBKDF2Traits::EncodeOutput(Environment* env,
@@ -64,8 +62,6 @@ Maybe<void> PBKDF2Traits::AdditionalConfig(
     unsigned int offset,
     PBKDF2Config* params) {
   Environment* env = Environment::GetCurrent(args);
-
-  params->mode = mode;
 
   CHECK(KeyObjectHandle::HasInstance(env, args[offset]) ||
         IsAnyBufferSource(args[offset]));  // pass
@@ -108,7 +104,7 @@ Maybe<void> PBKDF2Traits::AdditionalConfig(
   }
 
   Utf8Value name(args.GetIsolate(), args[offset + 4]);
-  params->digest = Digest::FromName(*name);
+  params->digest = GetDigestForJob(env, mode, *name);
   if (!params->digest) [[unlikely]] {
     THROW_ERR_CRYPTO_INVALID_DIGEST(env, "Invalid digest: %s", name);
     return Nothing<void>();
@@ -120,7 +116,8 @@ Maybe<void> PBKDF2Traits::AdditionalConfig(
 bool PBKDF2Traits::DeriveBits(Environment* env,
                               const PBKDF2Config& params,
                               ByteSource* out,
-                              CryptoJobMode mode) {
+                              CryptoJobMode mode,
+                              CryptoErrorStore* errors) {
   // Both pass and salt may be zero length here.
   const ncrypto::Buffer<const char> pass{
       .data = params.key ? params.key.GetSymmetricKey()
@@ -137,7 +134,11 @@ bool PBKDF2Traits::DeriveBits(Environment* env,
                             params.iterations,
                             params.length);
 
-  if (!dp) return false;
+  if (!dp) {
+    errors->Capture();
+    errors->Insert(NodeCryptoError::PBKDF2_FAILED);
+    return false;
+  }
   DCHECK(!dp.isSecure());
   *out = ByteSource::Allocated(dp.release());
   return true;
