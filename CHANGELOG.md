@@ -6,6 +6,37 @@
 org/lang/zh-CN/);
 
 ---
+## [26.14.0] - 2026-12-14
+
+### 升级
+- 从 Node.js v24.19.0 升级到 v26.14.0
+- NODE_MODULE_VERSION 从 137 升级到 147
+- V8 从 v13.6 升级到 v14.6
+
+### 新增
+- 新增 `deps/v8/include/cppgc/atomic-ref-android.h`:NDK r27 libc++ 缺 `std::atomic_ref` 的 polyfill
+  - 含 `required_alignment` 与单 `memory_order` 重载,缺一即编译失败
+- `simdutf.gyp` 与 `v8.gyp` 的 `v8_base_without_compiler` 启用 `SIMDUTF_ATOMIC_REF=1` 与 `-std=gnu++20`
+- 保留 `--with-intl=full-icu`(ICU 78,`icudt` 符号 4321),继续支持 `\p{...}` 与 Express 5
+
+### 修复
+- Clang 18 对 `consteval` 的缺陷:`regexp-bytecodes-inl.h` 中 5 处 `static consteval` 改 `static constexpr`
+- `wasm-shuffle-reducer.cc` 的别名模板 CTAD:`ShuffleArray` 显式加 `<kSimd128Size>`
+- zlib 的 `arm_neon.h` 找不到:include NDK Clang 的 `lib/clang/18/include`
+- `android_getCpuFeatures` 未定义:`cpu-features.c` 加到 `zlib.gyp` 而非 `node.gyp`
+- `loader.js` 适配 v26 签名(`internalOptions`),从 `NODE_PATH` 加载 `rn-bridge` JS 包装文件
+
+### 文档
+- UPGRADE.md 升至 18.2:新增 4.20 v26 专属补丁、4.3.1 升级时必须保留的文件清单
+
+### 升级注意事项
+- **原生模块需重编**:v26 的 NODE_MODULE_VERSION 为 147,此前为 v24(137)编译的原生模块不兼容
+- **NDK r27 的 Clang 18 低于 v26 建议的 19.1**,已通过补丁绕过;升级 NDK 后可复核 4.20.1–4.20.5 是否仍需应用
+- **Temporal 被禁用**:cargo 1.75 低于 1.86,configure 自动关闭,不影响其它功能
+- 发布物仍为 `libnode.zip`,结构不变(`bin/<arch>/libnode.so` + `include/node/`)
+- 剥离后体积:arm64-v8a 约 111 MB,x86_64 约 116 MB,zip 约 85.5 MB
+
+---
 ## [24.19.0] - 2026-11-20 09:39
 
 ### 升级
