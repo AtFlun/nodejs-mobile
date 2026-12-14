@@ -126,17 +126,18 @@ wget https://dl.google.com/android/repository/android-ndk-r27-linux.zip
 unzip android-ndk-r27-linux.zip
 ```
 
-### 2.6 下载官方 v26.14.0 头文件包(打包 libnode.zip 用)
+### 2.6 下载官方头文件包(打包 libnode.zip 用)
 
 ```bash
+VER=26.14.0   # 改成目标版本
 cd /mnt/d/nodejs-mobile-build
-wget https://nodejs.org/download/release/v26.14.0/node-v26.14.0-headers.tar.gz
-tar -xzf node-v26.14.0-headers.tar.gz
-mv node-v26.14.0 node-v26.14.0-headers
-ls -d node-v26.14.0-headers && ls node-v26.14.0-headers/include/node/ | head -5
+wget https://nodejs.org/download/release/v$VER/node-v$VER-headers.tar.gz
+tar -xzf node-v$VER-headers.tar.gz
+mv node-v$VER node-v$VER-headers
+ls -d node-v$VER-headers && ls node-v$VER-headers/include/node/ | head -5
 ```
 
-> **注意**:官方源码包和头文件包解压后**目录名相同**(均为 `node-v26.14.0/`);必须先解压并重命名头文件包,或解压后立即 `mv`,
+> **注意**:官方源码包和头文件包解压后**目录名相同**(均为 `node-v$VER/`);必须先解压并重命名头文件包,或解压后立即 `mv`,
   否则与源码目录冲突;
 
 ---
@@ -169,29 +170,35 @@ ls -d node-v26.14.0-headers && ls node-v26.14.0-headers/include/node/ | head -5
 - **4.12 V8 源文件**:搜 `RegisterDefaultTrapHandler` 调用点;v24 必须完整执行,host 工具不受 4.8 的 `defines` 影响,见 4.19;
 - **4.13 CJS loader**:搜 `Module._load` 是否仍在;`rn-bridge` 专项检查见 10.4;
 
-### 4.1 下载并解压 v26.14.0 源码
+### 4.1 下载并解压源码
 ```bash
+VER=26.14.0   # 改成目标版本,与 4.2 一致
 cd /mnt/d/nodejs-mobile-build
-wget https://nodejs.org/dist/v26.14.0/node-v26.14.0.tar.gz
-tar -xzf node-v26.14.0.tar.gz
+wget https://nodejs.org/dist/v$VER/node-v$VER.tar.gz
+tar -xzf node-v$VER.tar.gz
 ```
 
-> 若已在 2.6 节解压过头文件包并重命名为 `node-v26.14.0-headers/`,此处 `node-v26.14.0/` 是干净的源码目录;
-  若解压顺序颠倒(先源码后头文件),先确认 `node-v26.14.0/` 里有 `node.gyp`、`deps/`、`lib/`,否则重新下载源码;
+> 若已在 2.6 节解压过头文件包并重命名为 `node-v$VER-headers/`,此处 `node-v$VER/` 是干净的源码目录;
+  若解压顺序颠倒(先源码后头文件),先确认 `node-v$VER/` 里有 `node.gyp`、`deps/`、`lib/`,否则重新下载源码;
 
-### 4.2 重命名旧项目并创建新目录
+### 4.2 重命名旧项目并复制出工作目录
 ```bash
-mv nodejs-mobile nodejs-mobile-v24
-mv node-v26.14.0 nodejs-mobile
+VER=26.14.0   # 改成目标版本
+mv nodejs-mobile nodejs-mobile-v24-work
+cp -a node-v$VER nodejs-mobile
 cd nodejs-mobile
 ```
 
+> 必须用 `cp -a` 而不是 `mv`:保留 `node-v$VER/` 作官方对照基准,否则无法用 diff 区分项目独有文件与被改过的官方文件;
+> 旧目录加 `-work` 后缀,避免与已有的 `nodejs-mobile-v24` 备份冲突;
+
 ### 4.3 复制 nodejs-mobile 特有文件
 ```bash
-cp -r ../nodejs-mobile-v24/android-configure .
-cp -r ../nodejs-mobile-v24/android_configure.py .
-cp -r ../nodejs-mobile-v24/android-patches .
-cp -r ../nodejs-mobile-v24/doc_mobile .
+OLD=nodejs-mobile-v24-work   # 4.2 中旧目录的新名字
+cp -r ../$OLD/android-configure .
+cp -r ../$OLD/android_configure.py .
+cp -r ../$OLD/android-patches .
+cp -r ../$OLD/doc_mobile .
 ```
 
 #### 4.3.1 升级时必须保留的文件清单
@@ -519,13 +526,14 @@ make -j4
 
 ### 4.15 验证 arm64-v8a 产物
 ```bash
+VER=26.14.0   # 改成目标版本
 ls -lh out/Release/libnode.so
-strings out/Release/libnode.so | grep "v26.14.0"
+strings out/Release/libnode.so | grep "v$VER"
 strings out/Release/libnode.so | grep NODE_MODULE_VERSION | head -1
 strings out/Release/libnode.so | grep -c "icudt"    # 数值随 ICU 版本变化,非 0 即可
 ```
 
-预期应显示 `v26.14.0`、`NODE_MODULE_VERSION 147`,ICU 符号数约 4321;
+预期应显示 `v$VER`;当前基线 v26.14.0 下 `NODE_MODULE_VERSION` 为 147、ICU 符号数约 4321,新版本以实际为准;
 
 ### 4.16 剥离调试符号并暂存到中间目录
 ```bash
@@ -578,7 +586,7 @@ ls -lh /mnt/d/nodejs-mobile-build/libnode-tmp/x86_64/
 下文的 `NODE_VER` 替换为目标版本号(如 `22.23.2`、`24.9.0`);`libnode-tmp/` 下的架构目录名以实际编译产物为准:
 
 ```bash
-NODE_VER=22.23.2
+NODE_VER=26.14.0
 cd /mnt/d/nodejs-mobile-build && rm -rf libnode-package && \
   mkdir -p libnode-package/libnode/bin/arm64-v8a libnode-package/libnode/bin/x86_64 \
   libnode-package/libnode/include && \
@@ -808,7 +816,7 @@ SRC=/mnt/d/nodejs-mobile-build/nodejs-mobile
 TMP=/mnt/d/nodejs-mobile-build/libnode-tmp
 OUT=$SRC/out_android
 STRIP=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip
-NODE_VER=${NODE_VER:-22.23.2}
+NODE_VER=${NODE_VER:-26.14.0}
 HEADERS=/mnt/d/nodejs-mobile-build/node-v${NODE_VER}-headers/include/node
 
 # 编译前检查:确认 full-icu 已启用
@@ -969,7 +977,7 @@ Start-Sleep -Seconds 5
 & $adb logcat -d | Select-String -Pattern "FATAL|AndroidRuntime|nodejs|NODEJS-MOBILE"
 ```
 
-预期应看到 `Node.js v26.14.0` 启动成功,无以下错误:
+预期应看到 `Node.js v26.14.0`(当前基线)启动成功,无以下错误:
 
 - `Cannot find module 'rn-bridge'`
 - `TypeError: Cannot read properties of undefined (reading 'send')`
@@ -1316,7 +1324,6 @@ git apply patches/nodejs-mobile-v24-rn-bridge.patch
 
 ---
 
-**文档版本**:18.2(压缩 4.4/4.5/4.10/4.12/4.19 为判定式;4.20.1–4.20.5 删代码块改为指向 git diff)
-v24 增补:4.19、10.2/10.4/11 章对应条目;备份目录改为 `nodejs-mobile-v24/`;
+**文档版本**:18.3(4.3.1 重写保留清单含根目录 md 硬性条款;2.6/4.1/4.2/4.3/4.15/8.2 通用化,引入 VER/OLD 变量)
 **最后更新**:2026-12-14
 **作者**:根据实际升级过程整理
