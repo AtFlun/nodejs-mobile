@@ -50,7 +50,7 @@
 │   ├── out_android/                   # 最终产物目录
 │   │   └── libnode.zip                # ★ 唯一发布物(完整包:bin + include,约 88M)
 │   └── ... (其它官方源码)
-└── nodejs-mobile-v22/                  # v22 及更早版本的源码与产物备份
+└── nodejs-mobile-v24/                  # v22 及更早版本的源码与产物备份
 <!-- 目录结构中node-v24.19.0相关及后续node版本略,请以实际内容为准 -->
 ```
 
@@ -181,89 +181,109 @@ tar -xzf node-v26.14.0.tar.gz
 
 ### 4.2 重命名旧项目并创建新目录
 ```bash
-mv nodejs-mobile nodejs-mobile-v22
+mv nodejs-mobile nodejs-mobile-v24
 mv node-v26.14.0 nodejs-mobile
 cd nodejs-mobile
 ```
 
 ### 4.3 复制 nodejs-mobile 特有文件
 ```bash
-cp -r ../nodejs-mobile-v22/android-configure .
-cp -r ../nodejs-mobile-v22/android_configure.py .
-cp -r ../nodejs-mobile-v22/android-patches .
-cp -r ../nodejs-mobile-v22/doc_mobile .
+cp -r ../nodejs-mobile-v24/android-configure .
+cp -r ../nodejs-mobile-v24/android_configure.py .
+cp -r ../nodejs-mobile-v24/android-patches .
+cp -r ../nodejs-mobile-v24/doc_mobile .
 ```
 
-#### 4.3.1 升级时必须保留的文件清单(本次 v26 出错的根源)
+#### 4.3.1 升级时必须保留的文件清单
 
-v26 官方源码包由 `make dist` 生成,**不包含**仓库管理文件与 `.git`;直接 `mv node-v26.14.0 nodejs-mobile`
-会丢掉下面三类内容,一旦删除临时目录即永久丢失;
+官方 tarball 不含 `.git`、仓库管理文件、本项目独有脚本与文档;v26 升级曾因此丢失 `.git` 与 22 个仓库管理文件,
+`version.json` 被误删,`README.md` 等根目录 md 一度被官方版覆盖。下次升级按此执行,不得跳步;
 
-**第一类:nodejs-mobile 特有的构建文件(4 项)**
+**一、根目录所有 `.md` 文件(硬性条款:全部保留,不做内容比对)**
 
-- `android-configure`
-- `android_configure.py`
-- `android-patches/`
-- `doc_mobile/`
+不管与官方 v26 是否相同、是否是 Node.js 官方文档,根目录 `.md` 一律以本项目版本为准,禁止被官方 tarball 覆盖;
 
-**第二类:仓库管理文件(22 项,以 `git -C nodejs-mobile ls-tree -r --name-only HEAD` 为准)**
+```
+AGENTS.md  BUILDING.md  CHANGELOG.md  CODE_OF_CONDUCT.md  CONTRIBUTING.md
+GOVERNANCE.md  README.md  SECURITY.md  UPGRADE.md  glossary.md  onboarding.md
+```
 
-- 根目录点文件:`.clang-format`、`.cpplint`、`.editorconfig`、`.eslintignore`、`.eslintrc.js`、
-  `.gitattributes`、`.gitignore`、`.gitpod.yml`、`.mailmap`、`.nycrc`、`.yamllint.yaml`
-- `.devcontainer/base/devcontainer.json`
-- `.github/` 下 10 项:`CODEOWNERS`、`FUNDING.yml`、`ISSUE_TEMPLATE.md`、`ISSUE_TEMPLATE/1-bug-report.yml`、
-  `ISSUE_TEMPLATE/2-feature-request.yml`、`ISSUE_TEMPLATE/3-api-ref-docs-problem.yml`、
-  `ISSUE_TEMPLATE/4-report-a-flaky-test.yml`、`PULL_REQUEST_TEMPLATE.md`、`dependabot.yml`、
-  `workflows/build-mobile.yml`
-- `.git/` 整个目录
+`AGENTS.md` 与官方内容相同但同样保留,避免后续被官方版覆盖;
 
-**第三类:本地开发文件(数量随实际,至少含)**
+**二、项目独有文件(官方 tarball 没有)**
 
-- 根目录 `.md`:如 `UPGRADE.md`、`README.md`、`CHANGELOG.md`
-- 根目录脚本:如 `normalize-headers.ps1`、`gitee-release.ps1`、`release.bat`、`vcbuild.bat`
-- 任何自己新增的脚本与配置
+- 构建入口:`android-configure`、`android_configure.py`、`android-patches/`、`doc_mobile/`
+- 开发/发布脚本:`normalize-headers.ps1`、`gitee-release.ps1`、`release.bat`、`vcbuild.bat`
+- 版本文件:`version.json`(由 `gitee-release.ps1` 维护,**禁止手动修改**,否则发布脚本版本递增校验失败)
+- 补丁新增文件:`deps/v8/include/cppgc/atomic-ref-android.h`、`deps/zlib/cpu-features.c`、`deps/zlib/cpu-features.h`
+- `.github/workflows/build-mobile.yml`
 
-**提取(升级前,复制到临时目录,不直接覆盖新源码)**
+**三、仓库管理文件(22 项,以 git 清单为准)**
+
+`git -C nodejs-mobile ls-tree -r --name-only HEAD | grep -E "^(\.[^/]+|\.github/)" | grep -v "^\.git/"`
+
+共 22 项:`.clang-format`、`.cpplint`、`.devcontainer/base/devcontainer.json`、`.editorconfig`、`.eslintignore`、
+`.eslintrc.js`、`.gitattributes`、`.github/` 下 10 项、`.gitignore`、`.gitpod.yml`、`.mailmap`、`.nycrc`、
+`.yamllint.yaml`;以及 `.git/` 整个目录;
+
+**四、官方有但被本项目改过的编译文件(保留修改,见第四章)**
+
+`node.gyp`、`common.gypi`、`deps/v8/src/trap-handler/trap-handler.h`、`deps/v8/src/base/atomicops.h`、
+`deps/v8/include/cppgc/allocation.h`、`deps/v8/src/base/memcopy.h`、
+`deps/v8/src/compiler/turboshaft/wasm-shuffle-reducer.cc`、`deps/v8/src/regexp/regexp-bytecodes-inl.h`、
+`deps/zlib/zlib.gyp`、`tools/v8_gypfiles/simdutf.gyp`、`tools/v8_gypfiles/v8.gyp`、
+`lib/internal/modules/cjs/loader.js`、`android-configure`、`android_configure.py`;
+
+**五、自动识别项目独有文件(推荐,不靠记忆)**
+
+```bash
+cd /mnt/d/nodejs-mobile-build
+rm -rf /tmp/off && mkdir -p /tmp/off
+tar -xzf node-v<新版本>.tar.gz -C /tmp/off
+git -C nodejs-mobile ls-tree -r --name-only HEAD | sort -u > /tmp/head.txt
+( cd /tmp/off/node-v<新版本> && find . -type f | sed "s|^\./||" | sort -u ) > /tmp/off.txt
+comm -23 /tmp/head.txt /tmp/off.txt > /tmp/own.txt
+cat /tmp/own.txt   # 官方没有的全部文件,逐条确认后保留
+```
+
+**六、提取与恢复**
 
 ```bash
 cd /mnt/d/nodejs-mobile-build
 rm -rf _keep && mkdir -p _keep
-# 第一类
-cp -a nodejs-mobile/android-configure nodejs-mobile/android_configure.py \
-      nodejs-mobile/android-patches nodejs-mobile/doc_mobile _keep/
-# 第二类:按 git 清单逐个复制;通配符匹配不到点开头的文件
 cp -a nodejs-mobile/.git _keep/.git
+# 根目录全部 .md(不管是否与官方相同)
+cp -a nodejs-mobile/*.md _keep/ 2>/dev/null || true
+# 项目独有脚本与文件
+cp -a nodejs-mobile/android-configure nodejs-mobile/android_configure.py \
+      nodejs-mobile/android-patches nodejs-mobile/doc_mobile \
+      nodejs-mobile/normalize-headers.ps1 nodejs-mobile/gitee-release.ps1 \
+      nodejs-mobile/release.bat nodejs-mobile/vcbuild.bat \
+      nodejs-mobile/version.json _keep/ 2>/dev/null || true
+# 补丁新增文件
+cp -a nodejs-mobile/deps/v8/include/cppgc/atomic-ref-android.h _keep/ 2>/dev/null || true
+cp -a nodejs-mobile/deps/zlib/cpu-features.c nodejs-mobile/deps/zlib/cpu-features.h _keep/ 2>/dev/null || true
+# 仓库管理 22 项
 git -C nodejs-mobile ls-tree -r --name-only HEAD \
-  | grep -E '^(\.[^/]+|\.github/)' \
-  | grep -v '^\.git/' \
+  | grep -E '^(\.[^/]+|\.github/)' | grep -v '^\.git/' \
   | while read -r f; do mkdir -p "_keep/$(dirname "$f")"; cp -a "nodejs-mobile/$f" "_keep/$f"; done
-# 第三类
-cp -a nodejs-mobile/*.md nodejs-mobile/*.ps1 nodejs-mobile/*.bat nodejs-mobile/*.sh _keep/ 2>/dev/null || true
 ```
 
-**恢复(解压新源码并 `mv` 为 `nodejs-mobile` 之后)**
-
-```bash
-cd /mnt/d/nodejs-mobile-build
-cp -a _keep/. nodejs-mobile/
-```
-
-**校验(任一缺失即视为失败,不得进入编译)**
+**七、校验(任一缺失即失败,不得进入编译)**
 
 ```bash
 cd /mnt/d/nodejs-mobile-build/nodejs-mobile
-test -f .gitignore && test -f .gitattributes && test -d .git && test -d .github \
-  && test -f android-configure && test -f android_configure.py \
-  && test -f UPGRADE.md && echo "保留项完整" || echo "保留项缺失"
-git status --porcelain | grep -E "^ D \.(git|editor|eslint|github|clang|cpplint|mailmap|nycrc|yamllint)" || true
+for f in .gitignore .gitattributes .git version.json android-configure android_configure.py \
+  normalize-headers.ps1 gitee-release.ps1 release.bat vcbuild.bat \
+  README.md BUILDING.md CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md GOVERNANCE.md \
+  SECURITY.md UPGRADE.md glossary.md onboarding.md AGENTS.md \
+  deps/v8/include/cppgc/atomic-ref-android.h deps/zlib/cpu-features.c; do
+  [ -e "$f" ] || echo "缺失: $f"
+done
+echo "校验完成"
 ```
 
-**清理时机**:合并完成且 `git status` 无 `D .xxx` 之后,才可删 `_keep/`;
-本次 v26 升级因提前删除 `_keep/` 与旧工作目录,`.git` 与 22 个仓库管理文件一度丢失,
-从 `nodejs-mobile-v24/` 恢复;不要把清理放在校验之前;
-
-> **4.4–4.13 为补丁判定与操作**:已内置或已不需要的标为判定,v26 仍需照做的保留完整步骤;
-> 升级到其它大版本时,按 10.4 的检查清单逐项重新定位;
+**清理时机**:校验通过且 `git status` 无 `D .xxx` 后,才可删 `_keep/`;
 
 ### 4.4 Python 版本检查
 
@@ -1097,13 +1117,13 @@ mv node-v26.14.0 node-v26.14.0-headers
 
 ```bash
 cd /mnt/d/nodejs-mobile-build/nodejs-mobile
-git diff > patches/nodejs-mobile-v22-rn-bridge.patch
+git diff > patches/nodejs-mobile-v24-rn-bridge.patch
 ```
 
 每次升级 Node.js 大版本时:
 
 ```bash
-git apply patches/nodejs-mobile-v22-rn-bridge.patch
+git apply patches/nodejs-mobile-v24-rn-bridge.patch
 ```
 
 若补丁失败,手动解决冲突后重新生成补丁;
@@ -1297,6 +1317,6 @@ git apply patches/nodejs-mobile-v22-rn-bridge.patch
 ---
 
 **文档版本**:18.2(压缩 4.4/4.5/4.10/4.12/4.19 为判定式;4.20.1–4.20.5 删代码块改为指向 git diff)
-v24 增补:4.19、10.2/10.4/11 章对应条目;备份目录改为 `nodejs-mobile-v22/`;
+v24 增补:4.19、10.2/10.4/11 章对应条目;备份目录改为 `nodejs-mobile-v24/`;
 **最后更新**:2026-12-14
 **作者**:根据实际升级过程整理
