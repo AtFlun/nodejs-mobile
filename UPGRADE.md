@@ -229,7 +229,7 @@ GOVERNANCE.md  README.md  SECURITY.md  UPGRADE.md  glossary.md  onboarding.md
 **二、项目独有文件(官方 tarball 没有)**
 
 - 构建入口:`android-configure`、`android_configure.py`、`android-patches/`、`doc_mobile/`
-- 开发/发布脚本:`normalize-headers.ps1`、`gitee-release.ps1`、`release.bat`、`vcbuild.bat`
+- 开发/发布脚本:`normalize-headers.ps1`、`gitee-release.ps1`、`release.bat`、`vcbuild.bat`、`.vscode`
 - 版本文件:`version.json`(由 `gitee-release.ps1` 维护,**禁止手动修改**,否则发布脚本版本递增校验失败)
 - 补丁新增文件:`deps/v8/include/cppgc/atomic-ref-android.h`、`deps/zlib/cpu-features.c`、`deps/zlib/cpu-features.h`
 - `.github/workflows/build-mobile.yml`
