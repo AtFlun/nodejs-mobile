@@ -22,10 +22,10 @@ Node.js 运行时针对 Android 平台的移植版本;
 
 - `android-libnode.zip`
   - 说明:完整包(约 88 MB,含 `bin/` + `include/`,解压后直接替换插件目录)
-  - GitHub 下载:[下载](https://github.com/AtFlun/nodejs-mobile/releases/download/v22.23.2/android-libnode.zip)
-  - Gitee 下载:[下载](https://gitee.com/AtFlun/nodejs-mobile/releases/download/v22.23.2/android-libnode.zip)
+  - GitHub 下载:[下载](https://github.com/AtFlun/nodejs-mobile/releases/download/v26.15.0/android-libnode.zip)
+  - Gitee 下载:[下载](https://gitee.com/AtFlun/nodejs-mobile/releases/download/v26.15.0/android-libnode.zip)
 
-> 当前最新版本:**v22.23.2**
+> 当前最新版本:**v26.15.0**
 
 **`android-libnode.zip` 解压后结构**:
 
@@ -33,9 +33,9 @@ Node.js 运行时针对 Android 平台的移植版本;
 libnode/
 ├── bin/
 │   ├── arm64-v8a/
-│   │   └── libnode.so          # 64位 ARM 真机(已剥离调试符号,约 113M)
+│   │   └── libnode.so          # 64位 ARM 真机(已剥离调试符号)
 │   └── x86_64/
-│       └── libnode.so          # 64位 x86 模拟器(已剥离调试符号,约 118M)
+│       └── libnode.so          # 64位 x86 模拟器(已剥离调试符号)
 └── include/
     └── node/                   # 官方 v22 headers(含 ABI 适配,无需手动修改)
 ```
@@ -48,7 +48,7 @@ libnode/
 
 ## 功能特性
 
-- 基于 Node.js **v22.23.2 LTS**
+- 基于 Node.js **v26.15.0 LTS**
 - 目标平台:**Android arm64-v8a + x86_64 (API 30+)**
 - NODE_MODULE_VERSION:**127**
 - **支持 Unicode 全字符**(`--with-intl=full-icu`),可解析 `\p{...}` 等 Unicode 属性转义,兼容 Express 5
