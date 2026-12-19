@@ -6,6 +6,28 @@
 org/lang/zh-CN/);
 
 ---
+## [26.15.0] - 2026-12-19 20:45
+
+### 版本(version)
+- 从 Node.js v26.14.0 升级到 v26.15.0（同 minor 补丁升级，非 ABI 破坏）
+- NODE_MODULE_VERSION 保持 147（未变，原生模块 ABI 兼容）
+- NDK 从 r27（Clang 18）升级到 r29（Clang 21.0.0）
+- Python 从 3.14 升级到 3.15.2（仅跑 GYP/configure）
+- Rust 从 1.75 升级到 1.100.1
+
+### 文档(documentation)
+- UPGRADE.md 升至 18.4：全文基线统一为 v26.15.0 / NDK r29 / Python 3.15.2，清理历史版本堆积
+- 新增顶部 VERSION VARIABLES 块（export VER/NDKVER/PYVER），命令与路径全变量化，升级只改三行
+- 附录归位、清除孤反引号、页脚新增“参考基线→验证成功后更新为基线”约定
+- build.conf 对齐文档基线，删除已无用的 PYTHON_FALLBACK=3.14，注释改为“3.15 已验证成功”
+
+### 注意事项(notes)
+- **实测值非死值**：147 与 icudt 符号数 4319 均为 verify 阶段实测，升级后须以实测输出为准
+- NODE_MODULE_VERSION 未变（仍 147），此前为 v26.14.0(147) 编译的原生模块仍兼容
+- NDK r29 的 Clang 21 已高于 v26 建议的 19.1，可复核 UPGRADE.md 4.20.1–4.20.5 补丁是否仍需应用
+- 发布物仍为 libnode.zip，结构不变（bin/<arch>/libnode.so + include/node/）
+
+---
 ## [26.14.0] - 2026-12-14 20:59
 
 ### 升级
@@ -57,21 +79,3 @@ org/lang/zh-CN/);
 - **原生模块开发者需启用 C++20**：在 `binding.gyp` 中加 `-std=c++20`，否则编译报 `"C++20 or later required"`
 - **纯 JS 用户不受影响**：C++20 仅涉及原生代码编译，业务 JS 无需任何改动
 - 发布物仍为 `libnode.zip`，结构不变（`bin/<arch>/libnode.so` + `include/node/`）
-
----
-## [22.23.2] - 2026-09-25 02:45
-
-### 优化
-- **rn-bridge 入口解析**:CJS loader 补丁从硬编码 `rn-bridge/index.js` 改为传目录路径 `rn-bridge`,让 Node 按该目录
-  `package.json` 的 `main` 字段解析
-
-### 增强
-- 支持 `rn-bridge` 入口文件名为任意后缀:`.js` / `.cjs` / `.mjs` / 未来任何扩展名
-- 兼容 `type: module` 的包结构(入口可改名 `index.cjs` 而不破坏加载)
-
-### 背景
-- `@flun/nodejs-mobile-react-native` 因 `type: module` 将 rn-bridge 入口从 `index.js` 改名为 `index.cjs`
-- 原先 loader 补丁按 `index.js` 定位;当入口改名后 Node 会回退到 `process._linkedBinding('rn_bridge')` 拿裸 binding(无
-  `channel` 属性)
-- 触发运行时崩溃:`FORTIFY: pthread_mutex_lock called on a destroyed mutex` + `Fatal signal 6 (SIGABRT)`
-- 本次改动从根源解决:loader 只负责定位 rn-bridge 目录,入口文件名交给 package.json 决定
