@@ -7,9 +7,10 @@
 
 // NDK r27/r28 libc++ lacks std::atomic_ref.
 // Fall back to clang __atomic_* builtins on Android only.
+#include <atomic>
+
 #if defined(__ANDROID__) && !defined(__cpp_lib_atomic_ref)
 
-#include <atomic>
 #include <type_traits>
 
 namespace std {

@@ -4,7 +4,6 @@
 
 #include "src/heap/sweeper.h"
 
-#include "src/base/atomicops.h"
 #include <algorithm>
 #include <atomic>
 #include <memory>

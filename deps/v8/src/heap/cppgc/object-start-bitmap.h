@@ -6,7 +6,6 @@
 #define V8_HEAP_CPPGC_OBJECT_START_BITMAP_H_
 
 #include <limits.h>
-#include "src/base/atomicops.h"
 #include <stdint.h>
 
 #include <array>

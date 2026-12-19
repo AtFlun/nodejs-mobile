@@ -7,7 +7,6 @@
 
 #include <stdint.h>
 
-#include "src/base/atomicops.h"
 #include <atomic>
 
 #include "include/cppgc/internal/gc-info.h"

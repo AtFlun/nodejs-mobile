@@ -7,7 +7,6 @@
 
 #include <atomic>
 
-#include "src/base/atomicops.h"
 #include "include/cppgc/internal/base-page-handle.h"
 #include "src/base/hashing.h"
 #include "src/base/iterator.h"

@@ -4,7 +4,6 @@
 
 #include "src/objects/simd.h"
 
-#include "src/base/atomicops.h"
 #include "src/base/cpu.h"
 #include "src/codegen/cpu-features.h"
 #include "src/objects/compressed-slots.h"

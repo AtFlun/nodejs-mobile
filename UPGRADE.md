@@ -2,7 +2,15 @@
 
 **适用环境**:Windows 11 + WSL2 Ubuntu 24.04,项目位于 `/mnt/d/nodejs-mobile-build`
 **目标平台**:Android ARM64 / x86_64,API 30(Android 11)
-**编译工具链**:NDK r27,Python 3.14.7,Rust 1.97.1
+**编译工具链**:NDK r29 (29.0.14206865),Python 3.15.2,Rust 1.100.1,Clang 21.0.0 (NDK自带),full-icu,API30
+
+**VERSION VARIABLES (global)**: versions in commands below use shell variables; run `export` once before any command, and on upgrade edit ONLY this block:
+```bash
+export VER=26.15.0          # Node.js version (= current baseline; edit on upgrade)
+export NDKVER=r29           # Android NDK version
+export PYVER=3.15.2         # Python version (only for GYP/configure)
+```
+NOTE: version numbers in history / changelog / compare tables are timestamps and stay hardcoded; commands and paths use the variables above, so an upgrade touches few lines.
 
 ---
 
@@ -12,21 +20,21 @@
 
 ```
 /mnt/d/nodejs-mobile-build/
-├── android-ndk-r27/                   # NDK 安装目录(无需修改)
+├── android-ndk-r29/                   # NDK 安装目录(无需修改)
 │   └── sources/android/cpufeatures/
 │       ├── cpu-features.c             # 源文件:复制到 nodejs-mobile/deps/zlib/
 │       └── cpu-features.h             # 源文件:复制到 nodejs-mobile/deps/zlib/
 ├── node-v18/                          # 旧版本源码(保留备用,无需修改)
-├── node-v26.14.0.tar.gz               # 官方源码包
-├── node-v26.14.0-headers.tar.gz       # 官方头文件包(打包 libnode.zip 用)
-├── node-v26.14.0/                     # 官方源码解压目录
-├── node-v26.14.0-headers/             # 官方头文件解压目录
+├── node-v26.15.0.tar.gz               # 官方源码包
+├── node-v26.15.0-headers.tar.gz       # 官方头文件包(打包 libnode.zip 用)
+├── node-v26.15.0/                     # 官方源码解压目录
+├── node-v26.15.0-headers/             # 官方头文件解压目录
 │   └── include/node/                  # 完整的 Node.js 头文件(v22 ABI,直接打包进 libnode.zip)
 ├── libnode-tmp/                       # 中间暂存目录(各架构 .so,切换架构时不丢失)
 │   ├── arm64-v8a/libnode.so
 │   └── x86_64/libnode.so
 ├── nodejs-mobile/
-│   ├── android-configure              # 修改:支持 Python 3.14
+│   ├── android-configure              # 修改:支持 Python 3.15
 │   ├── android_configure.py           # 修改:添加 android_ndk_path;启用 full-icu
 │   ├── android-patches/               # 保留:nodejs-mobile 特有补丁
 │   ├── doc_mobile/                    # 保留:nodejs-mobile 特有文档
@@ -48,9 +56,10 @@
 │   │   ├── libnode.so                 # 编译产物(每次编译会覆盖)
 │   │   └── node                       # 编译产物软链接
 │   ├── out_android/                   # 最终产物目录
-│   │   └── libnode.zip                # ★ 唯一发布物(完整包:bin + include,约 88M)
+│   │   └── libnode.zip                # ★ 唯一发布物(完整包:bin + include,79M)
 │   └── ... (其它官方源码)
-└── nodejs-mobile-v24/                  # v22 及更早版本的源码与产物备份
+├── python-build/                      # python 版本存放
+└── nodejs-mobile-v24/                 # v22 及更早版本的源码与产物备份
 <!-- 目录结构中node-v24.19.0相关及后续node版本略,请以实际内容为准 -->
 ```
 
@@ -101,35 +110,35 @@ sudo apt update
 sudo apt install -y cmake ninja-build bison flex gperf libssl-dev git wget zip
 ```
 
-### 2.3 安装 Python 3.14.7
+### 2.3 安装 Python 3.15.2
 ```bash
-wget https://www.python.org/ftp/python/3.14.7/Python-3.14.7.tgz
-tar -xzf Python-3.14.7.tgz
-cd Python-3.14.7
+wget https://www.python.org/ftp/python/${PYVER}/Python-${PYVER}.tgz
+tar -xzf Python-${PYVER}.tgz
+cd Python-${PYVER}
 ./configure --enable-optimizations
 make -j$(nproc)
 sudo make altinstall
-python3.14 --version
+python3.15 --version
 ```
 
-### 2.4 安装 Rust 1.97.1+
+### 2.4 安装 Rust 1.100.1+
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source "$HOME/.cargo/env"
 rustc --version
 ```
 
-### 2.5 下载 Android NDK r27
+### 2.5 下载 Android NDK r29
 ```bash
 cd /mnt/d/nodejs-mobile-build
-wget https://dl.google.com/android/repository/android-ndk-r27-linux.zip
-unzip android-ndk-r27-linux.zip
+wget https://dl.google.com/android/repository/android-ndk-r${NDKVER}-linux.zip
+unzip android-ndk-r${NDKVER}-linux.zip
 ```
 
 ### 2.6 下载官方头文件包(打包 libnode.zip 用)
 
 ```bash
-VER=26.14.0   # 改成目标版本
+VER=26.15.0   # 改成目标版本
 cd /mnt/d/nodejs-mobile-build
 wget https://nodejs.org/download/release/v$VER/node-v$VER-headers.tar.gz
 tar -xzf node-v$VER-headers.tar.gz
@@ -144,12 +153,12 @@ ls -d node-v$VER-headers && ls node-v$VER-headers/include/node/ | head -5
 
 ## 三、当前基线版本
 
-当前基线为 v26.14.0;下次升级从该版本出发;历史补丁的精确改动见
-`git diff main..v26.14.0-migration`,根因与判定见第四章 4.20 与第十章;
+当前基线为 v$VER;下次升级从该版本出发;历史补丁的精确改动见
+迁移分支(已合并),根因与判定见第四章 4.20 与第十章;
 
 ---
 
-## 四、升级步骤(以 v26.14.0 为例)
+## 四、升级步骤(以 v$VER 为例)
 
 > **逻辑链提醒**:本章所有修改均在**编译 `libnode.so` 之前完成**;
 > **结构说明**:4.1–4.3、4.14–4.18 为通用骨架(换版本只改路径与版本号);
@@ -172,7 +181,7 @@ ls -d node-v$VER-headers && ls node-v$VER-headers/include/node/ | head -5
 
 ### 4.1 下载并解压源码
 ```bash
-VER=26.14.0   # 改成目标版本,与 4.2 一致
+VER=26.15.0   # 改成目标版本,与 4.2 一致
 cd /mnt/d/nodejs-mobile-build
 wget https://nodejs.org/dist/v$VER/node-v$VER.tar.gz
 tar -xzf node-v$VER.tar.gz
@@ -183,7 +192,7 @@ tar -xzf node-v$VER.tar.gz
 
 ### 4.2 重命名旧项目并复制出工作目录
 ```bash
-VER=26.14.0   # 改成目标版本
+VER=26.15.0   # 改成目标版本
 OLD=nodejs-mobile-v26-work   # 旧目录新名字,版本改这里
 mv nodejs-mobile $OLD
 cp -a node-v$VER nodejs-mobile
@@ -296,14 +305,14 @@ echo "校验完成"
 
 `android-configure` 的 `acceptable_pythons` 需包含当前 Python 版本;
 
-- v26.14.0:已内置 `(3, 14)`,无需改;
+- 当前基线:已内置 `(3, 14)`,无需改;
 - 判定:`grep -n 'acceptable_pythons' android-configure`;缺当前版本时才补一行;
 
 ### 4.5 `android_ndk_path` 检查
 
 `android_configure.py` 需向 `GYP_DEFINES` 传 `android_ndk_path`;
 
-- v26.14.0:已内置(第 33、73 行),无需改;
+- 当前基线:已内置(第 33、73 行),无需改;
 - 判定:`grep -n 'android_ndk_path' android_configure.py`;为空时才补;
 
 ### 4.6 修改 `android_configure.py` 启用 full-icu(Unicode 全字符支持)
@@ -314,7 +323,7 @@ echo "校验完成"
 V8 引擎在解析含 **Unicode 属性转义**(`\p{...}`)的正则表达式时直接抛出语法错误:
 
 ```js
-const ID_START = /^[$_\p{ID_Start}]$/u;              // SyntaxError
+const ID_START = /^[$_\p{ID_Start}]$/u;                   // SyntaxError
 const ID_CONTINUE = /^[$\u200c\u200d\p{ID_Continue}]$/u;  // SyntaxError
 ```
 
@@ -392,8 +401,8 @@ deps/icu-small  deps/icu-tmp
 
 ### 4.7 复制 NDK CPU 特性源文件
 ```bash
-cp ../android-ndk-r27/sources/android/cpufeatures/cpu-features.c deps/zlib/
-cp ../android-ndk-r27/sources/android/cpufeatures/cpu-features.h deps/zlib/
+cp ../android-ndk-r${NDKVER}/sources/android/cpufeatures/cpu-features.c deps/zlib/
+cp ../android-ndk-r${NDKVER}/sources/android/cpufeatures/cpu-features.h deps/zlib/
 ```
 
 ### 4.8 修改 `node.gyp`
@@ -422,7 +431,7 @@ patch -p1 < android-patches/trap-handler.h.patch
 
 v22/v24 需注释 `__clang_major__ >= 17` 的静态断言块;
 
-- v26.14.0:上游已移除该块,无需处理;
+- 当前基线:上游已移除该块,无需处理;
 - 判定:`grep -n '__clang_major__ >= 17' deps/v8/src/handles/handles.h`;有命中才需处理;
 
 ### 4.11 确认 `common.gypi` 不含 `ANDROID_CPU_FEATURES`
@@ -433,7 +442,7 @@ v22/v24 需注释 `__clang_major__ >= 17` 的静态断言块;
 
 v22/v24 需直接改 `handler-outside.cc` 与 `simulator-arm64.cc` 提供桩函数;
 
-- v26.14.0:两处均不需要;`!V8_TRAP_HANDLER_SUPPORTED` 分支已 `return false`,
+- 当前基线:两处均不需要;`!V8_TRAP_HANDLER_SUPPORTED` 分支已 `return false`,
   `simulator-arm64.cc` 的 `ProbeMemory` 调用被 `V8_TRAP_HANDLER_SUPPORTED` 条件包裹;
 - 判定:仅当 host 工具链接报 `TryHandleSignal` / `RegisterDefaultTrapHandler` /
   `v8_internal_simulator_ProbeMemory` 未定义时,按 4.19 三步排查;
@@ -520,25 +529,25 @@ module.exports = exports = {
 ### 4.14 编译 arm64-v8a(第一轮)
 ```bash
 rm -rf out config.gypi config.mk config.status
-./android-configure /mnt/d/nodejs-mobile-build/android-ndk-r27 30 arm64
+./android-configure /mnt/d/nodejs-mobile-build/android-ndk-r${NDKVER} 30 arm64
 make -j4
 ```
 
 ### 4.15 验证 arm64-v8a 产物
 ```bash
-VER=26.14.0   # 改成目标版本
+VER=26.15.0   # 改成目标版本
 ls -lh out/Release/libnode.so
 strings out/Release/libnode.so | grep "v$VER"
 strings out/Release/libnode.so | grep NODE_MODULE_VERSION | head -1
 strings out/Release/libnode.so | grep -c "icudt"    # 数值随 ICU 版本变化,非 0 即可
 ```
 
-预期应显示 `v$VER`;当前基线 v26.14.0 下 `NODE_MODULE_VERSION` 为 147、ICU 符号数约 4321,新版本以实际为准;
+预期应显示 `v$VER`;当前基线 v$VER 下 `NODE_MODULE_VERSION` 为 147、ICU 符号数4319,147 与 4319 均为 verify 阶段实测值,非死值,升级后须以实测输出为准;
 
 ### 4.16 剥离调试符号并暂存到中间目录
 ```bash
 cp out/Release/libnode.so out/Release/libnode.so.bak
-/mnt/d/nodejs-mobile-build/android-ndk-r27/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip out/Release/libnode.so
+/mnt/d/nodejs-mobile-build/android-ndk-r${NDKVER}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip out/Release/libnode.so
 
 # 验证剥离前后动态符号表一致
 diff <(nm -D out/Release/libnode.so.bak | awk '{print $2, $3}' | sort) \
@@ -556,7 +565,7 @@ ls -lh /mnt/d/nodejs-mobile-build/libnode-tmp/arm64-v8a/
 ```bash
 cd /mnt/d/nodejs-mobile-build/nodejs-mobile
 rm -rf out config.gypi config.mk config.status
-./android-configure /mnt/d/nodejs-mobile-build/android-ndk-r27 30 x86_64
+./android-configure /mnt/d/nodejs-mobile-build/android-ndk-r${NDKVER} 30 x86_64
 make -j4
 ```
 
@@ -564,7 +573,7 @@ make -j4
 
 ```bash
 cp out/Release/libnode.so out/Release/libnode.so.bak
-/mnt/d/nodejs-mobile-build/android-ndk-r27/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip out/Release/libnode.so
+/mnt/d/nodejs-mobile-build/android-ndk-r${NDKVER}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip out/Release/libnode.so
 diff <(nm -D out/Release/libnode.so.bak | awk '{print $2, $3}' | sort) \
      <(nm -D out/Release/libnode.so | awk '{print $2, $3}' | sort) && \
      echo "符号表完全一致"
@@ -586,7 +595,7 @@ ls -lh /mnt/d/nodejs-mobile-build/libnode-tmp/x86_64/
 下文的 `NODE_VER` 替换为目标版本号(如 `22.23.2`、`24.9.0`);`libnode-tmp/` 下的架构目录名以实际编译产物为准:
 
 ```bash
-NODE_VER=26.14.0
+NODE_VER=26.15.0
 cd /mnt/d/nodejs-mobile-build && rm -rf libnode-package && \
   mkdir -p libnode-package/libnode/bin/arm64-v8a libnode-package/libnode/bin/x86_64 \
   libnode-package/libnode/include && \
@@ -667,10 +676,10 @@ v26 相对 v24 新增的源码修改;v24 已有的 4.4–4.19 在 v26 中仍需�
 
 #### 4.20.1 NDK r27 libc++ 缺 std::atomic_ref
 
-**现象**:V8 14.x 多处使用 `std::atomic_ref<T>`,NDK r27 的 libc++ 未实现该符号,报
+**现象**:V8 14.x 多处使用 `std::atomic_ref<T>`,该 NDK 的 libc++ 未实现该符号,报
 `no member named atomic_ref in namespace std`;
 
-**根因**:NDK r27/r28 的 libc++ 未实现 C++20 的 `std::atomic_ref`,`__cpp_lib_atomic_ref` 未定义;
+**根因**:部分 NDK 版本(如 r27/r28)的 libc++ 未实现 C++20 的 `std::atomic_ref`,`__cpp_lib_atomic_ref` 未定义;
 
 **判定**:`grep -rn std::atomic_ref deps/v8/include deps/v8/src/base`;有命中且无
 `deps/v8/include/cppgc/atomic-ref-android.h` 时需补;
@@ -682,7 +691,7 @@ v26 相对 v24 新增的源码修改;v24 已有的 4.4–4.19 在 v26 中仍需�
 2. `deps/v8/src/base/atomicops.h` 与 `deps/v8/include/cppgc/allocation.h` 均 include 该头文件;
 3. 其它使用 `std::atomic_ref` 的文件补 `#include "src/base/atomicops.h"`;
 
-改动见 `git diff main..v26.14.0-migration -- deps/v8/include/cppgc deps/v8/src/base`。
+改动涉及 deps/v8/include/cppgc deps/v8/src/base。
 
 #### 4.20.2 simdutf 原子 Base64 API
 
@@ -701,7 +710,7 @@ v26 相对 v24 新增的源码修改;v24 已有的 4.4–4.19 在 v26 中仍需�
 
 判定:`grep -n SIMDUTF_ATOMIC_REF tools/v8_gypfiles/*.gyp`;两文件均应有命中;
 
-改动见 `git diff main..v26.14.0-migration -- tools/v8_gypfiles/simdutf.gyp tools/v8_gypfiles/v8.gyp`。
+改动涉及 tools/v8_gypfiles/simdutf.gyp tools/v8_gypfiles/v8.gyp。
 
 #### 4.20.3 Clang 18 对 consteval 的缺陷
 
@@ -713,7 +722,7 @@ v26 相对 v24 新增的源码修改;v24 已有的 4.4–4.19 在 v26 中仍需�
 **判定**:`grep -n 'static consteval' deps/v8/src/regexp/regexp-bytecodes-inl.h`;
 有命中即改为 `static constexpr`;两个顶层 `consteval`(`SplitNames`、`CalculateAlignedOffsets`)不动;
 
-改动见 `git diff main..v26.14.0-migration -- deps/v8/src/regexp/regexp-bytecodes-inl.h`。
+改动涉及 deps/v8/src/regexp/regexp-bytecodes-inl.h。
 
 #### 4.20.4 wasm-shuffle-reducer 的 CTAD
 
@@ -727,37 +736,37 @@ Clang 18 不允许对别名模板做推导;
 有命中即需改为 `ShuffleArray<kSimd128Size>`;`kSimd128Size` 在 `v8::internal` 命名空间,
 **不能加 `wasm::` 前缀**;
 
-改动见 `git diff main..v26.14.0-migration -- deps/v8/src/compiler/turboshaft/wasm-shuffle-reducer.cc`。
+改动涉及 deps/v8/src/compiler/turboshaft/wasm-shuffle-reducer.cc。
 
 #### 4.20.5 zlib 的 neon 头路径与 cpu-features.c
 
 **现象 1**:`deps/zlib/slide_hash_simd.h` 报 `arm_neon.h: No such file or directory`;
 **根因 1**:`arm_neon.h` 在 NDK Clang 的 `lib/clang/<版本>/include` 下,不在 sysroot;
 **修复 1**:`deps/zlib/zlib.gyp` 的 `zlib` target 的 `include_dirs` 加该目录
-(实测 r27 为 `lib/clang/18/include`,无 `64`、无小版本子目录);
+(实测为 `lib/clang/18/include`,无 `64`、无小版本子目录);
 
 **现象 2**:`android_getCpuFeatures` 未定义,链接 `openssl-cli` 时失败;
 **根因 2**:`cpu-features.c` 属于 zlib 静态库,不能放在 libnode target;
 **修复 2**:`deps/zlib/zlib.gyp` 的 `zlib` target 的 `sources` 加 `'cpu-features.c'`;
 `node.gyp` 的 libnode target **不**加 `deps/zlib/cpu-features.c`(否则与 zlib 静态库重复定义);
 
-改动见 `git diff main..v26.14.0-migration -- deps/zlib/zlib.gyp`。
+改动涉及 deps/zlib/zlib.gyp。
 
 #### 4.20.6 v26 相对 v24 的其它实测差异
 
-| 项目 | v24 | v26 |
-| --- | --- | --- |
-| `NODE_MODULE_VERSION` | 137 | 147,原生模块必须重编 |
-| `Module._load` 位置 | 约 1341 | 1341,签名 `internalOptions` |
-| `trap-handler.h` 架构判断块 | 需整体替换 | 仍需替换,块内多了 Loong64/RISCV64 分支 |
-| `handles.h` clang 17 断言 | 需注释 | 上游已移除,无需处理 |
-| `simulator-arm64.cc` 桩函数 | 需追加 | 被 `V8_TRAP_HANDLER_SUPPORTED` 条件包裹,patch 后不需要 |
-| `handler-outside.cc` | 需 sed 替换 | `!V8_TRAP_HANDLER_SUPPORTED` 分支已 `return false`,无需 sed |
-| `android_configure.py` 的 `android_ndk_path` | 需添加 | 已内置,无需处理 |
-| `android-configure` 的 Python 3.14 | 需添加 | 已内置 `(3, 14)`,无需处理 |
-| `node.gyp` Android 条件块 | 需新增 | 仍需新增,位于 libnode target 的 conditions 首项 |
-| `deps/zlib` include_dirs | 需添加 | 仍需添加 |
-| `lib/internal/modules/cjs/loader.js` | 需插入 | 仍需插入,签名 `internalOptions` |
+| 项目                                         | v24         | v26                                                         |
+| -------------------------------------------- | ----------- | ----------------------------------------------------------- |
+| `NODE_MODULE_VERSION`                        | 137         | 147,原生模块必须重编                                        |
+| `Module._load` 位置                          | 约 1341     | 1341,签名 `internalOptions`                                 |
+| `trap-handler.h` 架构判断块                  | 需整体替换  | 仍需替换,块内多了 Loong64/RISCV64 分支                      |
+| `handles.h` clang 17 断言                    | 需注释      | 上游已移除,无需处理                                         |
+| `simulator-arm64.cc` 桩函数                  | 需追加      | 被 `V8_TRAP_HANDLER_SUPPORTED` 条件包裹,patch 后不需要      |
+| `handler-outside.cc`                         | 需 sed 替换 | `!V8_TRAP_HANDLER_SUPPORTED` 分支已 `return false`,无需 sed |
+| `android_configure.py` 的 `android_ndk_path` | 需添加      | 已内置,无需处理                                             |
+| `android-configure` 的 Python 3.14           | 需添加      | 已内置 `(3, 14)`,无需处理                                   |
+| `node.gyp` Android 条件块                    | 需新增      | 仍需新增,位于 libnode target 的 conditions 首项             |
+| `deps/zlib` include_dirs                     | 需添加      | 仍需添加                                                    |
+| `lib/internal/modules/cjs/loader.js`         | 需插入      | 仍需插入,签名 `internalOptions`                             |
 
 #### 4.20.7 判定
 
@@ -804,71 +813,51 @@ v26 新增:v26 专属补丁 4.20.1–4.20.5;
 
 ---
 
-## 六、一键编译脚本(可选)
+## 六、构建脚本(配置驱动,build.conf + build-node.sh)
 
-创建 `/mnt/d/nodejs-mobile-build/build-all-archs.sh`:
+> 单一事实来源 build.conf + 单一入口 build-node.sh;arm64 与 x86_64 分开编译,一次只编一个架构,不连编。
 
-```bash
-#!/bin/bash
-set -e
-NDK=/mnt/d/nodejs-mobile-build/android-ndk-r27
-SRC=/mnt/d/nodejs-mobile-build/nodejs-mobile
-TMP=/mnt/d/nodejs-mobile-build/libnode-tmp
-OUT=$SRC/out_android
-STRIP=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip
-NODE_VER=${NODE_VER:-26.14.0}
-HEADERS=/mnt/d/nodejs-mobile-build/node-v${NODE_VER}-headers/include/node
+文件(位于 nodejs-mobile-build/ 根目录,不进源码树):
 
-# 编译前检查:确认 full-icu 已启用
-if ! grep -q "with-intl=full-icu" $SRC/android_configure.py; then
-    echo "❌ 错误:android_configure.py 未启用 --with-intl=full-icu"
-    exit 1
-fi
-echo "✅ full-icu 已启用"
+- build.conf:单一事实来源(NDK 版本、API level、路径、MAKE_JOBS)
+- build-node.sh:构建脚本,读 build.conf,一次只编一个 arch
 
-mkdir -p $TMP $OUT
+build.conf 关键值(与已编成的 arm64 libnode.so 的 .note.android.ident 对齐):
 
-# 1. 编译两个架构,暂存 .so
-for ARCH in arm64 x86_64; do
-    echo "=== 编译 $ARCH ==="
-    cd $SRC
-    rm -rf out config.gypi config.mk config.status
-    ./android-configure $NDK 30 $ARCH
-    make -j4
-    $STRIP out/Release/libnode.so
-    if [ "$ARCH" = "arm64" ]; then
-        DIR_NAME="arm64-v8a"
-    else
-        DIR_NAME="$ARCH"
-    fi
-    mkdir -p $TMP/$DIR_NAME
-    cp out/Release/libnode.so $TMP/$DIR_NAME/libnode.so
-    echo "--- $DIR_NAME ICU 符号数 ---"
-    strings $TMP/$DIR_NAME/libnode.so | grep -c "icudt" || echo "0"
-done
+    NDK_DIR=${BUILD_ROOT}/android-ndk-r${NDKVER}   # NDK 版本见第一章/2.5 与顶部 VERSION VARIABLES
+    API_LEVEL=30                            # note 前4字节 1e000000 小端=30,Android 11
+    MAKE_JOBS=2                             # 内存吃紧保持 2
 
-# 2. 打包完整 libnode.zip(与 4.18 一致:先剔除冗余,再规范化头文件)
-echo "=== 打包 libnode.zip ==="
-cd /mnt/d/nodejs-mobile-build && rm -rf libnode-package
-mkdir -p libnode-package/libnode/bin/arm64-v8a libnode-package/libnode/bin/x86_64 libnode-package/libnode/include
-cp -r $HEADERS libnode-package/libnode/include/node
-cp $TMP/arm64-v8a/libnode.so libnode-package/libnode/bin/arm64-v8a/
-cp $TMP/x86_64/libnode.so libnode-package/libnode/bin/x86_64/
-rm -rf libnode-package/libnode/include/node/openssl/archs
-find libnode-package/libnode/include -name "*.bak" -delete
-echo "=== 头文件规范化与打包请按 4.18 的 PowerShell 步骤执行 ==="
-echo "=== 完成后产物位于 $OUT/libnode.zip ==="
-```
+子命令:
 
-执行:
+    ./build-node.sh list                  # 查看生效配置+路径校验(改完conf先跑)
+    ./build-node.sh configure  <arch>     # 只 android-configure(几秒)
+    ./build-node.sh build      <arch>     # configure+make+strip+verify+stage
+    ./build-node.sh rebuild    <arch>     # 清旧配置重编
+    ./build-node.sh verify     <arch>     # 只校验产物
+    ./build-node.sh package               # 收集各arch so 打 libnode.zip
+    ./build-node.sh clean      [arch]     # 清产物
 
-```bash
-chmod +x /mnt/d/nodejs-mobile-build/build-all-archs.sh
-/mnt/d/nodejs-mobile-build/build-all-archs.sh
-```
+编译(arm64 与 x86_64 分开编译,各跑各的,不连编):
+
+    cd /mnt/d/nodejs-mobile-build
+    ./build-node.sh configure x86_64      # 先验证配置
+    ./build-node.sh build x86_64          # 编 x86_64
+    ./build-node.sh build arm64           # 再单独编 arm64
+    ./build-node.sh package               # 两个都编完再打包
+
+产物校验:
+
+- 架构:file out/Release/libnode.so → ELF 64-bit ... x86-64 / ARM aarch64
+- 版本:llvm-readelf -x .note.android.ident out/Release/libnode.so → API30 / r29
+- ICU:strings out/Release/libnode.so | grep -c icudt 应大于 0
+- 日志:cfg-<arch>.log、make-<arch>.log,出错先看日志尾部
+
+坑:裸 ./configure 报 Undefined variable android_ndk_path,必须走 android-configure
+(经 GYP_DEFINES 注入 android_ndk_path / ANDROID_NDK_ROOT 并配好 LLVM toolchain)。
+改版本/路径只动 build.conf 一处。发布前按 4.18 完成头文件规范化。
 
 ---
-
 ## 七、替换到 Android 项目
 
 > 本章 `<你的项目>` 指用 `@flun/node-mobile-app` 测试的项目根目录(含 `mobileAppConfig.js` 那一层);
@@ -977,7 +966,7 @@ Start-Sleep -Seconds 5
 & $adb logcat -d | Select-String -Pattern "FATAL|AndroidRuntime|nodejs|NODEJS-MOBILE"
 ```
 
-预期应看到 `Node.js v26.14.0`(当前基线)启动成功,无以下错误:
+预期应看到 `Node.js v$VER`(当前基线)启动成功,无以下错误:
 
 - `Cannot find module 'rn-bridge'`
 - `TypeError: Cannot read properties of undefined (reading 'send')`
@@ -1104,16 +1093,16 @@ I NODEJS-MOBILE: === ICU check: \p{ID_Start} OK
 ### 9.17 Windows 下 `'adb' is not recognized`
 环境变量 PATH 未包含 platform-tools(见 8.4);不影响应用安装,仅 `run-android` 最后自动启动失败;
 
-### 9.18 `node-v26.14.0/` 目录名冲突(源码包与 headers 包同名)
-**现象**:解压 `node-v26.14.0.tar.gz` 后再解压 `node-v26.14.0-headers.tar.gz`,两者都解压到 `node-v26.14.0/`,
+### 9.18 `node-v${VER}/` 目录名冲突(源码包与 headers 包同名)
+**现象**:解压 `node-v${VER}.tar.gz` 后再解压 `node-v${VER}-headers.tar.gz`,两者都解压到 `node-v${VER}/`,
 后者会覆盖或污染前者;
 
 **解决**:解压头文件包后立即改名:
 ```bash
-tar -xzf node-v26.14.0-headers.tar.gz
-mv node-v26.14.0 node-v26.14.0-headers
+tar -xzf node-v${VER}-headers.tar.gz
+mv node-v${VER} node-v${VER}-headers
 ```
-或先解压源码包并 `mv node-v26.14.0 nodejs-mobile`,再解压头文件包;
+或先解压源码包并 `mv node-v${VER} nodejs-mobile`,再解压头文件包;
 
 ---
 
@@ -1124,7 +1113,7 @@ mv node-v26.14.0 node-v26.14.0-headers
 将对 Node.js 源码的所有修改固化为补丁文件,纳入版本控制:
 
 ```bash
-VER=26.14.0   # 改成当前版本
+VER=26.15.0   # 改成当前版本
 cd /mnt/d/nodejs-mobile-build/nodejs-mobile
 git diff > patches/nodejs-mobile-$VER-rn-bridge.patch
 ```
@@ -1132,7 +1121,7 @@ git diff > patches/nodejs-mobile-$VER-rn-bridge.patch
 每次升级 Node.js 大版本时:
 
 ```bash
-VER=26.14.0   # 改成目标版本
+VER=26.15.0   # 改成目标版本
 git apply patches/nodejs-mobile-$VER-rn-bridge.patch
 ```
 
@@ -1272,7 +1261,7 @@ git apply patches/nodejs-mobile-$VER-rn-bridge.patch
 
 10. **v24 原生模块**:`NODE_MODULE_VERSION` 为 137;带 C++ 代码的包需以 `-std=c++20` 重编,纯 JS 项目不受影响;
 
-11. **NDK r27 libc++ 缺 `std::atomic_ref`**:V8 14.x 多处使用;确认 `deps/v8/include/cppgc/atomic-ref-android.h`
+11. **部分 NDK 版本 libc++ 缺 `std::atomic_ref`**:V8 14.x 多处使用;确认 `deps/v8/include/cppgc/atomic-ref-android.h`
     存在且含 `required_alignment` 与单 `memory_order` 重载;见 4.20.1;
 
 12. **simdutf 原子 Base64 API**:确认 `simdutf.gyp` 与 `v8.gyp` 的 `v8_base_without_compiler` 均含
@@ -1284,7 +1273,7 @@ git apply patches/nodejs-mobile-$VER-rn-bridge.patch
 14. **别名模板 CTAD**:`wasm-shuffle-reducer.cc` 中 `ShuffleArray` 需显式模板参数,
     `kSimd128Size` 不带 `wasm::` 前缀;见 4.20.4;
 
-15. **zlib 的 neon 路径**:NDK r27 的 `arm_neon.h` 在 `lib/clang/<版本>/include` 下(无 `64`、无小版本子目录),
+15. **zlib 的 neon 路径**:该 NDK 的 `arm_neon.h` 在 `lib/clang/<版本>/include` 下(无 `64`、无小版本子目录),
     需加到 `zlib.gyp` 的 `include_dirs`;`cpu-features.c` 也加在 `zlib.gyp` 而非 `node.gyp`;见 4.20.5;
 
 16. **v26 原生模块**:`NODE_MODULE_VERSION` 为 147;带 C++ 代码的包需重编,编译标准与 v24 相同(`-std=c++20`);
@@ -1302,7 +1291,7 @@ git apply patches/nodejs-mobile-$VER-rn-bridge.patch
 
 ## 十一、总结
 
-本指南基于实际升级过程编写,当前基线 v26.14.0;下次升级从该版本出发;关键点:
+本指南基于实际升级过程编写,当前基线 v$VER;下次升级从该版本出发;关键点:
 
 1. 保留 nodejs-mobile 特有文件;
 2. 修改构建配置以支持 Python 3.14;
@@ -1318,14 +1307,57 @@ git apply patches/nodejs-mobile-$VER-rn-bridge.patch
 12. 多架构支持:arm64-v8a + x86_64;armeabi-v7a 放弃;
 13. **唯一发布物**:`out_android/libnode.zip`,含 `bin/<arch>/libnode.so` + `include/node/`(官方 v22 headers);
 14. 用户下载后直接替换插件 `android/libnode/` 整个目录,无需再手动改头文件;
-15. **官方源码包与 headers 包解压后目录同名**,必须先解压 headers 并改名(`node-v26.14.0-headers/`),避免与源码目录冲突;
+15. **官方源码包与 headers 包解压后目录同名**,必须先解压 headers 并改名(`node-v${VER}-headers/`),避免与源码目录冲突;
 16. 将补丁固化,每次升级重新应用,并按 10.4 节清单逐项检查;
 17. v24 的 host 工具链接约束(4.19)是相对 v22 唯一新增的源码修改;其余补丁相同;
-18. v26 新增:NDK r27 libc++ 缺 `std::atomic_ref`(4.20.1)、simdutf 原子 Base64 API(4.20.2)、
+18. v26 新增:部分 NDK 版本 libc++ 缺 `std::atomic_ref`(4.20.1)、simdutf 原子 Base64 API(4.20.2)、
     Clang 18 的 `consteval` 缺陷(4.20.3)、别名模板 CTAD(4.20.4)、zlib 的 neon 路径(4.20.5);
 
 ---
 
-**文档版本**:18.3(4.3.1 重写保留清单含根目录 md 硬性条款;2.6/4.1/4.2/4.3/4.15/8.2 通用化,引入 VER/OLD 变量)
-**最后更新**:2026-12-14
+## 附录、构建机制(单一事实源)
+
+本目录用「单一事实源」机制维护 libnode.so 的 Android 交叉编译:改版本只改
+一个文件,脚本自动跟随,杜绝"编完发现和文档/配置不一致"。
+
+### A.1 三个文件的分工
+
+- `build.conf`:★唯一事实源,所有版本号/路径都在这里,其它文件都从它派生;
+- `build-node.sh`:构建脚本,source build.conf 后按子命令执行,不硬编码任何版本;
+- 本文档(UPGRADE.md):升级指南 = 当前配置 + 历史根因(遇到某类报错怎么判)。
+
+### A.2 build.conf 变量顺序约定(踩过的坑)
+
+派生变量(值里含 ${XXX})必须写在被引用变量**之后**,否则 source 时被引用
+变量尚未定义,会展开成空。例如 HEADERS 依赖 NODE_VER,顺序必须是:
+
+    NODE_VER=26.15.0                                    # 先定义
+    HEADERS=${BUILD_ROOT}/node-v${NODE_VER}-headers/...  # 后派生
+
+若顺序颠倒,HEADERS 会展开成 `node-v-headers`(中间空)。
+
+### A.3 日常命令
+
+    ./build-node.sh build arm64      # configure+make+strip+verify+stage(单架构)
+    ./build-node.sh build x86_64
+    ./build-node.sh package          # 汇总两架构 .so + include 打成 libnode.zip
+    # 其它:configure <arch> / rebuild <arch> / clean [arch] / verify <arch>
+
+产物:out_android/libnode.zip → libnode/bin/{arm64-v8a,x86_64}/libnode.so + include/node/
+
+### A.4 升级四步(理想情况只改 build.conf)
+
+1. 改 build.conf:NODE_VER(必改)、NDK_DIR(换 NDK 时)、PYTHON(Python 升级时,
+   需先冒烟测 GYP 兼容);派生路径(HEADERS 等)自动跟随 NODE_VER;
+2. 同步本文档"当前配置"行(版本/NDK/Python/Rust/体积);历史根因章节保留原意
+   (它们是方法,不绑死具体版本);
+3. 下载对应 node-v${NODE_VER}.tar.gz 与 -headers.tar.gz,按 4.18 重做头文件规范化;
+4. 构建 + 核对:
+
+       ./build-node.sh build arm64 && ./build-node.sh build x86_64 && ./build-node.sh package
+
+   verify 阶段打印 ABI / NDK 标识 / icudt 符号数 / 版本串,人工核对一眼。
+
+**文档版本**:18.4(4.3.1 重写保留清单含根目录 md 硬性条款;2.6/4.1/4.2/4.3/4.15/8.2 通用化,引入 VER/OLD 变量;本文件为参考基线文件：编译前以它为准，编译并测试验证成功后须将新版本更新为基线版本)
+**最后更新**:2026-12-19
 **作者**:根据实际升级过程整理

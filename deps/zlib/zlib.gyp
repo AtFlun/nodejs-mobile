@@ -182,7 +182,7 @@
             '<!@pymod_do_main(GN-scraper "<(ZLIB_ROOT)/BUILD.gn" "\\"zlib\\".*?sources = ")',
       'cpu-features.c',
           ],
-      'include_dirs': [ '<(ZLIB_ROOT)', '/mnt/d/nodejs-mobile-build/android-ndk-r27/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/include' ],
+      'include_dirs': [ '<(ZLIB_ROOT)', '/mnt/d/nodejs-mobile-build/android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/21/include' ],
           'direct_dependent_settings': {
             'include_dirs': [ '<(ZLIB_ROOT)' ],
           },
